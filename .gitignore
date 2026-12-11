@@ -17,3 +17,6 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# Signing keystore is provided by Actions secret
+debug.keystore

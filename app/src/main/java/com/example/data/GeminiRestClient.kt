@@ -151,10 +151,11 @@ $txCompactList"""
                 put("contents", contentsArray)
             }
 
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$cleanKey"
+            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
             val requestBody = payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
             val request = Request.Builder()
                 .url(url)
+                .header("x-goog-api-key", cleanKey)
                 .post(requestBody)
                 .build()
 

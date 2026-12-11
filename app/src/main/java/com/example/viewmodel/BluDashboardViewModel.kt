@@ -114,7 +114,7 @@ data class BluUiState(
     val activeCalendarPicker: CalendarPickerTarget? = null
 ) {
     val hasValidApiKey: Boolean
-        get() = geminiApiKey.trim().length > 10
+        get() = geminiApiKey.trim().length >= 16
 }
 
 @Immutable

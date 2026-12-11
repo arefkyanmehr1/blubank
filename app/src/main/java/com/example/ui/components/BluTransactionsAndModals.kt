@@ -627,7 +627,7 @@ fun BluApiKeySettingsDialog(
                         OutlinedTextField(
                             value = apiKeyText,
                             onValueChange = { apiKeyText = it },
-                            placeholder = { Text("AIzaSy...", fontFamily = FontFamily.Monospace) },
+                            placeholder = { Text("کلید API جمنای", fontFamily = FontFamily.Monospace) },
                             singleLine = true,
                             visualTransformation = if (showRawKey) VisualTransformation.None else PasswordVisualTransformation(),
                             shape = RoundedCornerShape(14.dp),
