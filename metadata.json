@@ -1,0 +1,6 @@
+{
+  "name": "بلو ایجنت",
+  "description": "داشبورد هوشمند تحلیل صورت‌حساب اکسل بلوبانک و دستیار مالی هوش مصنوعی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

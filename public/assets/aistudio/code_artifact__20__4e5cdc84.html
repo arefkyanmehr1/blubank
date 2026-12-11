@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>بلو | داشبورد هوشمند صورت‌حساب و ایجنت مالی</title>
+  <meta name="theme-color" content="#3984e3" />
+
+  <!-- فونت فارسی وزیرمتن با نمایش فوری -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            blu: {
+              primary: '#3984e3',
+              dark: '#256bc4',
+              soft: '#EDF4FC',
+              border: '#CEE1F8',
+              mint: '#00BD92',
+              bg: '#F2F5F6',
+              ink: '#253035',
+              muted: '#6E8295'
+            }
+          },
+          boxShadow: {
+            'blu-card': '0 4px 20px -2px rgba(37, 48, 53, 0.05)',
+            'blu-glow': '0 10px 28px -6px rgba(57, 132, 227, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    body {
+      background-color: #F2F5F6;
+      color: #253035;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #090e17;
+      color: #f1f5f9;
+    }
+
+    /* اسکرول‌بار اختصاصی بلو */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(57, 132, 227, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(57, 132, 227, 0.6); }
+
+    /* پس‌زمینه آبی اختصاصی بلو با هاله نوری */
+    .blu-hero-card {
+      background: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.24) 0%, transparent 45%),
+                  radial-gradient(circle at 88% 82%, rgba(0, 189, 146, 0.22) 0%, transparent 50%),
+                  linear-gradient(135deg, #3984e3 0%, #2468c2 100%);
+    }
+
+    /* انیمیشن بازشوها */
+    .pop-in {
+      animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* فرمت‌بندی متن پاسخ هوش مصنوعی */
+    .ai-prose p { margin-bottom: 0.5rem; line-height: 1.85; }
+    .ai-prose p:last-child { margin-bottom: 0; }
+    .ai-prose ul { list-style-type: disc; padding-right: 1.25rem; margin-bottom: 0.5rem; }
+    .ai-prose li { margin-bottom: 0.25rem; line-height: 1.8; }
+    .ai-prose strong { color: #3984e3; font-weight: 800; }
+    html.dark .ai-prose strong { color: #60a5fa; }
+
+    /* استایل پرینت دسته‌جمعی رسیدها */
+    @media print {
+      body * { visibility: hidden !important; }
+      #batchPrintContainer, #batchPrintContainer * { visibility: visible !important; }
+      #batchPrintContainer {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #1e293b !important;
+        padding: 10mm !important;
+        display: block !important;
+      }
+      .receipt-print-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1.5px solid #cbd5e1 !important;
+        margin-bottom: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- هدر کاملاً ریسپانسیو و سبک با هویت بصری بلوبانک -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#E4EAEC] dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- لوگو و عنوان -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-[#3984e3] flex items-center justify-center text-white shadow-blu-glow shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <path d="M11 7V20C11 22.7614 13.2386 25 16 25C18.7614 25 21 22.7614 21 20C21 17.2386 18.7614 15 16 15H11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="9.5" r="2.2" fill="#00BD92"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-base sm:text-lg text-[#3984e3] tracking-tight">بلو</span>
+            <span class="text-[#E4EAEC] dark:text-slate-700">|</span>
+            <h1 class="font-extrabold text-sm sm:text-base text-[#253035] dark:text-white truncate">دستیار مالی هوشمند</h1>
+            <span class="hidden lg:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF4FC] text-[#3984e3] dark:bg-blue-950 dark:text-blue-300">بانک، ولی دوست‌داشتنی</span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-[#6E8295] dark:text-slate-400 truncate">تحلیل گرافیکی صورت‌حساب اکسل و مشاور هوش مصنوعی</p>
+        </div>
+      </div>
+
+      <!-- ابزارهای هدر -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- تغییر واحد پول -->
+        <div class="flex items-center bg-[#F2F5F6] dark:bg-slate-800 p-0.5 sm:p-1 rounded-xl border border-[#E4EAEC] dark:border-slate-700 text-[11px] sm:text-xs font-bold">
+          <button id="unitTomanBtn" onclick="setCurrencyUnit('toman')" class="px-2 sm:px-3 py-1.5 rounded-lg transition-colors bg-[#3984e3] text-white">تومان</button>
+          <button id="unitRialBtn" onclick="setCurrencyUnit('rial')" class="px-2 sm:px-3 py-1.5 rounded-lg transition-colors text-[#6E8295] dark:text-slate-400">ریال</button>
+        </div>
+
+        <!-- دکمه ایمپورت فایل اکسل -->
+        <label for="excelFileInput" title="بارگذاری فایل اکسل بلوبانک" class="cursor-pointer inline-flex items-center justify-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs sm:text-sm font-bold shadow-xs transition-transform active:scale-95">
+          <i data-lucide="file-up" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden md:inline">بارگذاری اکسل بلو</span>
+        </label>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+
+        <!-- دکمه حذف فایل اکسل بارگذاری‌شده -->
+        <button id="headerClearFileBtn" onclick="clearLoadedExcel()" title="حذف فایل اکسل بارگذاری‌شده" class="hidden p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-500 border border-rose-200 dark:border-rose-800/60 transition-colors active:scale-95">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- دکمه تنظیمات ایجنت هوش مصنوعی -->
+        <button onclick="openAiSettingsModal()" title="تنظیمات API جمنای" class="relative p-2 rounded-xl bg-[#EDF4FC] hover:bg-[#dbeafe] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#3984e3] dark:text-blue-300 border border-[#CEE1F8] dark:border-slate-700 transition-colors active:scale-95">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500 absolute top-1 right-1 ring-2 ring-white dark:ring-slate-900"></span>
+        </button>
+
+        <!-- دانلود اکسل فیلترشده -->
+        <button onclick="exportFilteredExcel()" title="دانلود اکسل فیلتر شده" class="p-2 rounded-xl bg-[#F2F5F6] hover:bg-[#E4EAEC] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#253035] dark:text-slate-200 border border-[#E4EAEC] dark:border-slate-700 transition-colors active:scale-95">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+
+        <!-- تغییر تم تاریک/روشن -->
+        <button onclick="toggleTheme()" title="تغییر حالت روشن/تاریک" class="p-2 rounded-xl bg-[#F2F5F6] hover:bg-[#E4EAEC] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#253035] dark:text-slate-200 border border-[#E4EAEC] dark:border-slate-700 transition-colors active:scale-95">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+    <!-- بخش ۱: کارت حساب بانکی بلو + باکس آپلود اکسل -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- کارت حساب آبی رنگ بلو -->
+      <div class="lg:col-span-8 blu-hero-card rounded-3xl p-5 sm:p-6 text-white shadow-blu-glow relative overflow-hidden flex flex-col justify-between">
+        <svg class="absolute -left-14 -bottom-14 w-64 h-64 opacity-15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="45" stroke="white" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="72" stroke="white" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="98" stroke="white" stroke-width="1.5"/>
+        </svg>
+
+        <div class="relative z-10 flex flex-wrap items-start justify-between gap-3 border-b border-white/20 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center font-black text-lg shrink-0" id="avatarInitials">ب‌ل</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base sm:text-xl font-black tracking-tight" id="metaOwner">حساب بلوبانک (منتظر فایل اکسل)</h2>
+                <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-sm text-white">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                  بدون فایل بارگذاری‌شده
+                </span>
+              </div>
+              <p class="text-xs text-blue-100 mt-1" id="metaBranch">لطفاً فایل .xlsx خروجی صورت‌حساب بلو را بارگذاری کنید</p>
+            </div>
+          </div>
+
+          <div class="bg-white/15 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/25 w-full sm:w-auto">
+            <div class="text-[10px] text-blue-100">شماره شبا (IBAN)</div>
+            <div class="text-xs font-mono font-bold tracking-wider mt-0.5 select-all truncate" dir="ltr" id="metaSheba">—</div>
+          </div>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-4">
+          <div class="bg-white/12 backdrop-blur-sm p-3 rounded-2xl border border-white/15">
+            <div class="text-[11px] text-blue-100">بازه کل فایل اکسل</div>
+            <div class="text-xs font-extrabold mt-1" id="metaPeriod">—</div>
+          </div>
+          <div class="bg-white/12 backdrop-blur-sm p-3 rounded-2xl border border-white/15">
+            <div class="text-[11px] text-blue-100">مانده ابتدای دوره</div>
+            <div class="text-xs font-extrabold mt-1" id="metaInitialBal">—</div>
+          </div>
+          <div class="bg-white/12 backdrop-blur-sm p-3 rounded-2xl border border-white/15">
+            <div class="text-[11px] text-blue-100">مانده پایان دوره</div>
+            <div class="text-xs font-extrabold mt-1" id="metaFinalBal">—</div>
+          </div>
+          <div class="bg-white/12 backdrop-blur-sm p-3 rounded-2xl border border-white/15">
+            <div class="text-[11px] text-blue-100">معدل موجودی دوره</div>
+            <div class="text-xs font-extrabold text-[#6ee7b7] mt-1" id="metaAvgBal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- باکس آپلود اکسل بلوبانک -->
+      <div id="dropZone" onclick="document.getElementById('excelFileInput').click()" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border-2 border-dashed border-[#CEE1F8] dark:border-slate-700 hover:border-[#3984e3] transition-all flex flex-col items-center justify-center text-center cursor-pointer group shadow-blu-card">
+        <div class="w-12 h-12 rounded-2xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+          <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-[#253035] dark:text-white" id="dropZoneTitle">بارگذاری فایل اکسل بلوبانک</h3>
+        <p class="text-xs text-[#6E8295] dark:text-slate-400 mt-1 leading-relaxed" id="dropZoneSubtitle">
+          فایل <span class="font-bold text-[#3984e3]">.xlsx</span> خروجی اپلیکیشن بلو را انتخاب یا رها کنید (پردازش ۱۰۰٪ آفلاین).
+        </p>
+        <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] text-xs font-bold group-hover:bg-[#3984e3] group-hover:text-white transition-colors">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+            <span id="dropZoneSelectText">انتخاب فایل اکسل</span>
+          </span>
+          <button type="button" id="dropZoneRemoveBtn" onclick="event.stopPropagation(); clearLoadedExcel();" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 text-xs font-bold transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>حذف فایل</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش ۲: بلو ایجنت (دستیار هوش مصنوعی جمنای با حافظه کامل بازه) -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-[#CEE1F8] dark:border-slate-800 shadow-blu-card overflow-hidden">
+      <div class="p-4 sm:p-5 bg-gradient-to-l from-[#EDF4FC] via-white to-[#EDF4FC]/60 dark:from-slate-800/90 dark:via-slate-900 dark:to-slate-900 border-b border-[#E4EAEC] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#3984e3] text-white flex items-center justify-center shadow-xs shrink-0">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-black text-[#253035] dark:text-white">بلو ایجنت (دستیار هوشمند جمنای)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00BD92]/15 text-[#009975] dark:text-[#00BD92]">Gemini 2.5 Flash</span>
+            </div>
+            <p class="text-xs text-[#6E8295] dark:text-slate-400">تحلیل کل تراکنش‌های بازه انتخابی و پاسخ به سوالات مالی شما</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="runAutoAiSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00BD92] hover:bg-[#00a680] text-white text-xs font-bold shadow-xs transition-transform active:scale-95">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+            <span>تحلیل خودکار این بازه</span>
+          </button>
+          <button onclick="openAiSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-[#EDF4FC] text-[#3984e3] border border-[#CEE1F8] dark:border-slate-700 text-xs font-bold transition-colors">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>تنظیم API</span>
+          </button>
+          <button onclick="clearAiChat()" title="پاک کردن تاریخچه گفتگو" class="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-50 text-[#6E8295] hover:text-rose-500 border border-[#E4EAEC] dark:border-slate-700 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <span class="text-[#6E8295] dark:text-slate-400 shrink-0 font-bold">پیشنهادی:</span>
+          <button onclick="askSuggestedQuestion('بیشترین پول‌های من در این بازه صرف چه کارها یا چه افرادی شده است؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#EDF4FC] hover:bg-[#3984e3] text-[#3984e3] hover:text-white dark:bg-slate-800 dark:text-blue-300 font-bold transition-colors">بیشترین هزینه‌ها صرف چه شده؟</button>
+          <button onclick="askSuggestedQuestion('منابع اصلی واریز پول به حساب من چه کسانی یا چه شرکت‌هایی بوده‌اند؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#EDF4FC] hover:bg-[#3984e3] text-[#3984e3] hover:text-white dark:bg-slate-800 dark:text-blue-300 font-bold transition-colors">منابع اصلی واریز پول کیست؟</button>
+          <button onclick="askSuggestedQuestion('وضعیت کارمزدهای انتقال و خریدهای اینترنتی من چطور است و چطور می‌توانم هزینه‌ها را بهینه کنم؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#EDF4FC] hover:bg-[#3984e3] text-[#3984e3] hover:text-white dark:bg-slate-800 dark:text-blue-300 font-bold transition-colors">بررسی کارمزدها و تراکنش‌های تکراری</button>
+          <button onclick="askSuggestedQuestion('با توجه به گردش حساب و معدل موجودی من، وضعیت من برای دریافت وام بلو چطور است؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#EDF4FC] hover:bg-[#3984e3] text-[#3984e3] hover:text-white dark:bg-slate-800 dark:text-blue-300 font-bold transition-colors">تحلیل معدل حساب و امتیاز وام بلو</button>
+        </div>
+
+        <div id="aiChatMessages" class="max-h-72 overflow-y-auto space-y-3 p-3.5 rounded-2xl bg-[#F2F5F6]/80 dark:bg-slate-950/60 border border-[#E4EAEC] dark:border-slate-800">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[#3984e3] text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl rounded-tr-sm p-3.5 text-xs sm:text-sm text-[#253035] dark:text-slate-200 border border-[#E4EAEC] dark:border-slate-800 shadow-xs leading-relaxed max-w-3xl">
+              سلام! من <strong>بلو ایجنت</strong> هستم. کل تراکنش‌های بازه انتخابی شما (حتی اگر یک سال کامل باشد) را بررسی می‌کنم. هر سوالی درباره خریدها، انتقال‌ها یا افراد دارید بپرسید.
+              <div class="mt-2 pt-2 border-t border-[#F2F5F6] dark:border-slate-800 text-[11px] text-[#6E8295] dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+                <span>نکته: برای اتصال به جمنای در ایران، <strong>فیلترشکن (VPN)</strong> را روشن کرده و کلید API را از دکمه بالا وارد کنید.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="handleAiChatSubmit(event)" class="flex items-center gap-2">
+          <input type="text" id="aiUserInput" placeholder="مثلاً: چقدر برای امرالله کیان مهر پول زدم؟ یا خریدهای این ماه چقدر شد؟" class="flex-1 px-4 py-3 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 text-xs sm:text-sm text-[#253035] dark:text-white focus:outline-none focus:border-[#3984e3]" />
+          <button type="submit" id="aiSendBtn" class="px-4 sm:px-5 py-3 rounded-2xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs sm:text-sm font-bold shadow-xs transition-all flex items-center gap-1.5 shrink-0">
+            <span>ارسال</span>
+            <i data-lucide="send-horizontal" class="w-4 h-4 rotate-180"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- بخش ۳: فیلتر بازه زمانی، تقویم‌های بازشو شمسی و حسابرسی شخص -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] flex items-center justify-center">
+            <i data-lucide="calendar-range" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold text-[#253035] dark:text-white">فیلتر بازه زمانی و جستجوی پیشرفته</h3>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 text-xs">
+          <button onclick="setQuickRange('all')" data-range="all" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#3984e3] text-white transition-colors">کل دوره</button>
+          <button onclick="setQuickRange('today')" data-range="today" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300">آخرین روز</button>
+          <button onclick="setQuickRange('3days')" data-range="3days" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300">۳ روز اخیر</button>
+          <button onclick="setQuickRange('7days')" data-range="7days" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300">۷ روز اخیر</button>
+          <button onclick="setQuickRange('15days')" data-range="15days" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300">۱۵ روز اخیر</button>
+          <button onclick="setQuickRange('30days')" data-range="30days" class="quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300">۳۰ روز اخیر</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <!-- تقویم بازشو از تاریخ -->
+        <div class="lg:col-span-3 relative" id="startDateWrapper">
+          <label class="block text-[11px] font-bold text-[#6E8295] dark:text-slate-400 mb-1">از تاریخ (شمسی)</label>
+          <button type="button" onclick="toggleCalendar('start')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 hover:border-[#3984e3] text-xs sm:text-sm font-extrabold text-[#253035] dark:text-white transition-colors">
+            <span id="startDateDisplay">—</span>
+            <i data-lucide="calendar" class="w-4 h-4 text-[#3984e3]"></i>
+          </button>
+          <div id="startCalendarPopover" class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-[#CEE1F8] dark:border-slate-700 p-3.5 z-50 pop-in"></div>
+        </div>
+
+        <!-- تقویم بازشو تا تاریخ -->
+        <div class="lg:col-span-3 relative" id="endDateWrapper">
+          <label class="block text-[11px] font-bold text-[#6E8295] dark:text-slate-400 mb-1">تا تاریخ (شمسی)</label>
+          <button type="button" onclick="toggleCalendar('end')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 hover:border-[#3984e3] text-xs sm:text-sm font-extrabold text-[#253035] dark:text-white transition-colors">
+            <span id="endDateDisplay">—</span>
+            <i data-lucide="calendar-check" class="w-4 h-4 text-[#3984e3]"></i>
+          </button>
+          <div id="endCalendarPopover" class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-[#CEE1F8] dark:border-slate-700 p-3.5 z-50 pop-in"></div>
+        </div>
+
+        <!-- نوع تراکنش -->
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-[#6E8295] dark:text-slate-400 mb-1">نوع تراکنش</label>
+          <select id="typeFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 text-xs sm:text-sm font-bold text-[#253035] dark:text-white focus:outline-none focus:border-[#3984e3]">
+            <option value="ALL">همه انواع تراکنش</option>
+          </select>
+        </div>
+
+        <!-- جریان مالی -->
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-[#6E8295] dark:text-slate-400 mb-1">جریان مالی</label>
+          <select id="flowFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 text-xs sm:text-sm font-bold text-[#253035] dark:text-white focus:outline-none focus:border-[#3984e3]">
+            <option value="ALL">واریز و برداشت</option>
+            <option value="DEPOSIT">فقط واریزی‌ها (+)</option>
+            <option value="WITHDRAW">فقط برداشت‌ها (-)</option>
+          </select>
+        </div>
+
+        <!-- جستجو در اسناد و افراد -->
+        <div class="sm:col-span-2 lg:col-span-2">
+          <label class="block text-[11px] font-bold text-[#6E8295] dark:text-slate-400 mb-1">جستجو در اسناد / شخص</label>
+          <div class="relative">
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="نام شخص، کارت، شبا..." class="w-full pr-9 pl-3 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 text-xs sm:text-sm text-[#253035] dark:text-white focus:outline-none focus:border-[#3984e3]" />
+            <i data-lucide="search" class="w-4 h-4 text-[#6E8295] absolute right-3 top-3"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- نوار هوشمند حسابرسی شخص / نتیجه جستجو -->
+      <div id="personAuditBanner" class="hidden pop-in rounded-2xl bg-gradient-to-l from-[#EDF4FC] via-white to-[#EDF4FC]/80 dark:from-slate-800 dark:via-slate-800/80 dark:to-slate-900 border border-[#3984e3]/40 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#3984e3] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs sm:text-sm font-black text-[#253035] dark:text-white">گزارش اختصاصی جستجو:</span>
+              <span id="personAuditQuery" class="px-2.5 py-0.5 rounded-lg bg-[#3984e3] text-white text-xs font-extrabold">—</span>
+              <span id="personAuditRange" class="text-[11px] text-[#6E8295] dark:text-slate-400 font-bold"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs">
+              <span>کل پرداختی (برداشت): <strong id="personAuditPaid" class="text-rose-500 font-black">۰</strong></span>
+              <span>کل دریافتی (واریز): <strong id="personAuditReceived" class="text-[#00BD92] font-black">۰</strong></span>
+              <span>تعداد تراکنش: <strong id="personAuditCount" class="text-[#3984e3] font-black">۰</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openBatchReceiptsModal(true)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs font-bold shadow-xs transition-transform active:scale-95 shrink-0">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>مشاهده و پرینت رسیدهای این شخص</span>
+        </button>
+      </div>
+
+      <!-- فیلترهای تکمیلی -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#F2F5F6] dark:border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="hideFeesCheck" onchange="applyFilters()" class="w-4 h-4 rounded accent-[#3984e3]" />
+            <span class="font-semibold text-[#253035] dark:text-slate-300">مخفی کردن کارمزدهای انتقال</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-[#6E8295] dark:text-slate-400 font-semibold">حداقل مبلغ:</span>
+            <input type="number" id="minAmountInput" oninput="applyFilters()" placeholder="مثلاً 100000" class="w-32 px-3 py-1.5 rounded-xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 text-xs font-bold" />
+          </div>
+        </div>
+
+        <button onclick="resetAllFilters()" class="inline-flex items-center gap-1 text-rose-500 hover:underline font-bold">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>بازنشانی فیلترها</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- بخش ۴: کارت‌های آمار کلیدی (KPIs) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <!-- مجموع واریزی‌ها -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#6E8295] dark:text-slate-400">مجموع واریزی‌های بازه</span>
+          <div class="w-9 h-9 rounded-2xl bg-[#00BD92]/15 text-[#00BD92] flex items-center justify-center">
+            <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-black text-[#00BD92] tracking-tight" id="kpiDeposit">۰</span>
+          <span class="text-xs font-bold text-[#6E8295] unit-label">تومان</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-[#6E8295]">
+          <span id="kpiDepositCount">۰ تراکنش واریزی</span>
+          <span id="kpiMaxDeposit" class="font-bold text-[#00BD92]">سقف: ۰</span>
+        </div>
+      </div>
+
+      <!-- مجموع برداشت‌ها -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#6E8295] dark:text-slate-400">مجموع برداشت‌های بازه</span>
+          <div class="w-9 h-9 rounded-2xl bg-rose-500/12 text-rose-500 flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-black text-rose-500 tracking-tight" id="kpiWithdraw">۰</span>
+          <span class="text-xs font-bold text-[#6E8295] unit-label">تومان</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-[#6E8295]">
+          <span id="kpiWithdrawCount">۰ تراکنش برداشتی</span>
+          <span id="kpiMaxWithdraw" class="font-bold text-rose-500">سقف: ۰</span>
+        </div>
+      </div>
+
+      <!-- تراز خالص -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#6E8295] dark:text-slate-400">تراز خالص (واریز - برداشت)</span>
+          <div class="w-9 h-9 rounded-2xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] flex items-center justify-center">
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-black text-[#253035] dark:text-white tracking-tight" dir="ltr" id="kpiNet">۰</span>
+          <span class="text-xs font-bold text-[#6E8295] unit-label">تومان</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-[#6E8295]">
+          <span id="kpiTotalCount">مجموع ۰ تراکنش</span>
+          <span id="kpiTotalFees" class="font-bold text-amber-500">کارمزد: ۰</span>
+        </div>
+      </div>
+
+      <!-- میانگین موجودی -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#6E8295] dark:text-slate-400">میانگین موجودی در بازه</span>
+          <div class="w-9 h-9 rounded-2xl bg-amber-500/12 text-amber-500 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-black text-[#253035] dark:text-white tracking-tight" id="kpiAvgBalance">۰</span>
+          <span class="text-xs font-bold text-[#6E8295] unit-label">تومان</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-[#6E8295]">
+          <span id="kpiPeakBalance">سقف: ۰</span>
+          <span id="kpiMinBalance">کف: ۰</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش ۵: نمودارهای تحلیلی -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- نمودار روزانه -->
+      <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#253035] dark:text-white">نمودار مقایسه روزانه گردش مالی</h3>
+            <p class="text-xs text-[#6E8295]">نمایش واریزها و برداشت‌های روزانه در بازه انتخابی</p>
+          </div>
+          <div class="flex items-center gap-1 bg-[#F2F5F6] dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+            <button onclick="switchMainChart('bar')" id="btnChartBar" class="px-3 py-1 rounded-lg bg-[#3984e3] text-white">میله‌ای</button>
+            <button onclick="switchMainChart('line')" id="btnChartLine" class="px-3 py-1 rounded-lg text-[#6E8295] dark:text-slate-400">روند موجودی</button>
+          </div>
+        </div>
+        <div class="h-64 sm:h-72 relative">
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- نمودار دایره‌ای دسته‌بندی -->
+      <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#253035] dark:text-white">سهم انواع تراکنش</h3>
+            <p class="text-xs text-[#6E8295]">تفکیک درصد و مبلغ</p>
+          </div>
+          <div class="flex items-center gap-1 bg-[#F2F5F6] dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+            <button onclick="switchPieMode('withdraw')" id="btnPieWithdraw" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white">برداشت</button>
+            <button onclick="switchPieMode('deposit')" id="btnPieDeposit" class="px-2.5 py-1 rounded-lg text-[#6E8295] dark:text-slate-400">واریز</button>
+          </div>
+        </div>
+        <div class="h-52 relative">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div id="categoryLegend" class="mt-3 space-y-1.5 max-h-28 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- بخش ۶: برترین طرف‌حساب‌ها و الگوی ساعتی -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- برترین دریافت‌کنندگان -->
+      <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-2xl bg-rose-500/12 text-rose-500 flex items-center justify-center shrink-0">
+            <i data-lucide="user-minus" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-[#253035] dark:text-white">بیشترین انتقال به افراد</h3>
+            <p class="text-[11px] text-[#6E8295]">ادغام هوشمند حساب‌های هر شخص • کلیک برای مشاهده</p>
+          </div>
+        </div>
+        <div id="topRecipientsList" class="space-y-3"></div>
+      </div>
+
+      <!-- برترین واریزکنندگان -->
+      <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-2xl bg-[#00BD92]/15 text-[#00BD92] flex items-center justify-center shrink-0">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-[#253035] dark:text-white">بیشترین دریافت از مبدا</h3>
+            <p class="text-[11px] text-[#6E8295]">پایا، پل، ساتنا و انتقال بلو (تفکیک‌یافته)</p>
+          </div>
+        </div>
+        <div id="topSendersList" class="space-y-3"></div>
+      </div>
+
+      <!-- الگوی ساعتی -->
+      <div class="md:col-span-2 lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-2xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-[#253035] dark:text-white">الگوی ساعتی تراکنش‌ها</h3>
+              <p class="text-[11px] text-[#6E8295]">ساعات پرتراکنش در شبانه‌روز</p>
+            </div>
+          </div>
+          <div class="h-40 relative">
+            <canvas id="hourlyChart"></canvas>
+          </div>
+        </div>
+        <div id="smartInsightsBox" class="mt-3 p-3 rounded-2xl bg-[#EDF4FC]/80 dark:bg-slate-800/70 border border-[#CEE1F8] dark:border-slate-700 text-xs space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- بخش ۷: جدول جامع تراکنش‌ها + رسید و پرینت دسته‌جمعی -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-[#E4EAEC] dark:border-slate-800 shadow-blu-card overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-[#F2F5F6] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#253035] dark:text-white">ریز تراکنش‌های صورت‌حساب</h3>
+          <span id="tableBadgeCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EDF4FC] text-[#3984e3] dark:bg-blue-950 dark:text-blue-300">۰ مورد</span>
+          <span id="selectedBadgeCount" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#00BD92]/15 text-[#009975]">۰ انتخاب شده</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <button id="batchReceiptBtn" onclick="openBatchReceiptsModal(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EDF4FC] hover:bg-[#3984e3] text-[#3984e3] hover:text-white dark:bg-slate-800 dark:text-blue-300 font-bold transition-colors">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span id="batchReceiptBtnText">رسید و پرینت دسته‌جمعی</span>
+          </button>
+
+          <button onclick="toggleSelectAllFiltered()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2F5F6] hover:bg-[#E4EAEC] dark:bg-slate-800 text-[#253035] dark:text-slate-200 font-bold transition-colors">
+            <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+            <span id="selectAllBtnText">انتخاب همه</span>
+          </button>
+
+          <select id="sortSelect" onchange="applyFilters()" class="px-3 py-2 rounded-xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 font-bold text-[#253035] dark:text-slate-200">
+            <option value="date_desc">جدیدترین به قدیمی‌ترین</option>
+            <option value="date_asc">قدیمی‌ترین به جدیدترین</option>
+            <option value="amount_desc">بیشترین مبلغ</option>
+            <option value="amount_asc">کمترین مبلغ</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- نمای کارتی موبایل -->
+      <div id="mobileTransactionsCards" class="md:hidden divide-y divide-[#F2F5F6] dark:divide-slate-800/80"></div>
+
+      <!-- نمای جدول دسکتاپ -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-[#F2F5F6] dark:bg-slate-800/80 text-[#6E8295] dark:text-slate-400 text-[11px] font-extrabold border-b border-[#E4EAEC] dark:border-slate-800">
+              <th class="py-3.5 px-3 w-10 text-center">
+                <input type="checkbox" id="headerSelectPageCheck" onchange="toggleSelectCurrentPage(this.checked)" class="w-4 h-4 rounded accent-[#3984e3] cursor-pointer" />
+              </th>
+              <th class="py-3.5 px-3 w-12 text-center">ردیف</th>
+              <th class="py-3.5 px-4 w-36">تاریخ و ساعت</th>
+              <th class="py-3.5 px-4 w-36">نوع تراکنش</th>
+              <th class="py-3.5 px-4">طرف حساب / شرح سند</th>
+              <th class="py-3.5 px-4 w-36 text-left">واریز (<span class="unit-label">تومان</span>)</th>
+              <th class="py-3.5 px-4 w-36 text-left">برداشت (<span class="unit-label">تومان</span>)</th>
+              <th class="py-3.5 px-4 w-40 text-left">مانده لحظه‌ای</th>
+              <th class="py-3.5 px-3 w-14 text-center">رسید</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody" class="divide-y divide-[#F2F5F6] dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- صفحه‌بندی -->
+      <div class="p-3.5 sm:p-4 border-t border-[#F2F5F6] dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div class="text-[#6E8295] dark:text-slate-400 font-medium" id="paginationInfo">نمایش ۱ تا ۲۵</div>
+        <div class="flex items-center gap-1.5 flex-wrap justify-center" id="paginationControls"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- مودال تنظیمات کلید API جمنای -->
+  <div id="aiSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalById(event, 'aiSettingsModal')">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 sm:p-6 border border-[#CEE1F8] dark:border-slate-800 shadow-2xl pop-in" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-[#F2F5F6] dark:border-slate-800 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#3984e3] text-white flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-extrabold text-base text-[#253035] dark:text-white">تنظیمات Gemini AI Agent</h4>
+            <span class="text-xs text-[#6E8295]">اتصال مستقیم مرورگر به Google Gemini</span>
+          </div>
+        </div>
+        <button onclick="document.getElementById('aiSettingsModal').classList.add('hidden')" class="p-2 rounded-xl hover:bg-[#F2F5F6] dark:hover:bg-slate-800 text-[#6E8295]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-3.5 text-xs">
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 space-y-1.5 leading-relaxed">
+          <div class="font-extrabold flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+            <i data-lucide="globe-lock" class="w-4 h-4 shrink-0"></i>
+            <span>توجه مهم برای کاربران داخل ایران:</span>
+          </div>
+          <p>به دلیل محدودیت دسترسی سرویس‌های Google AI در ایران، پیش از ارسال پیام به ایجنت حتماً <strong>فیلترشکن (VPN)</strong> خود را روشن کنید.</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#253035] dark:text-slate-200 mb-1.5">کلید API جمنای (Gemini API Key):</label>
+          <input type="password" id="geminiApiKeyInput" dir="ltr" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800 border border-[#E4EAEC] dark:border-slate-700 font-mono text-xs text-[#253035] dark:text-white focus:outline-none focus:border-[#3984e3]" />
+          <p class="text-[11px] text-[#6E8295] mt-1.5">کلید فقط در حافظه مرورگر خودتان (LocalStorage) ذخیره می‌شود و به هیچ سروری ارسال نمی‌گردد.</p>
+        </div>
+
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[#3984e3] font-bold hover:underline">
+          <span>دریافت رایگان کلید API از Google AI Studio</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <div class="pt-2 flex gap-2">
+        <button onclick="saveGeminiApiKey()" class="flex-1 py-2.5 rounded-2xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs sm:text-sm font-bold">ذخیره کلید و فعال‌سازی</button>
+        <button onclick="removeGeminiApiKey()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">حذف کلید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال رسید تراکنش تکی -->
+  <div id="txModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalById(event, 'txModal')">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full overflow-hidden border border-[#E4EAEC] dark:border-slate-800 shadow-2xl pop-in" onclick="event.stopPropagation()">
+      <div class="blu-hero-card p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center font-black text-lg">ب</div>
+          <div>
+            <h4 class="font-black text-base" id="modalTitle">رسید تراکنش بلو</h4>
+            <span class="text-xs text-blue-100 font-mono" id="modalDate">—</span>
+          </div>
+        </div>
+        <button onclick="document.getElementById('txModal').classList.add('hidden')" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="pb-4 text-center border-b border-dashed border-[#E4EAEC] dark:border-slate-800">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#00BD92]/15 text-[#00BD92] mb-2">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>تراکنش موفق بانکی</span>
+          </div>
+          <div class="text-xs text-[#6E8295] mb-1" id="modalAmountLabel">مبلغ تراکنش</div>
+          <div class="text-2xl sm:text-3xl font-black tracking-tight" id="modalAmount">۰</div>
+        </div>
+
+        <div class="py-4 space-y-2.5 text-xs">
+          <div class="flex justify-between gap-4">
+            <span class="text-[#6E8295]">صاحب حساب:</span>
+            <span class="font-bold text-[#253035] dark:text-white" id="modalOwner">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-[#6E8295]">طرف حساب / مقصد:</span>
+            <span class="font-extrabold text-[#253035] dark:text-white text-left" id="modalEntity">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-[#6E8295]">شماره سند بانکی:</span>
+            <span class="font-mono font-bold text-[#253035] dark:text-white select-all" id="modalDoc">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-[#6E8295]">مانده پس از تراکنش:</span>
+            <span class="font-bold text-[#3984e3]" id="modalBalance">—</span>
+          </div>
+          <div class="pt-1.5">
+            <span class="text-[#6E8295] block mb-1">شرح کامل سند بانک:</span>
+            <div class="p-3 rounded-2xl bg-[#F2F5F6] dark:bg-slate-800/80 border border-[#E4EAEC] dark:border-slate-700 text-[#253035] dark:text-slate-300 leading-relaxed select-all" id="modalDesc">—</div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button onclick="copyModalText()" class="flex-1 py-2.5 rounded-2xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span id="copyBtnText">کپی رسید</span>
+          </button>
+          <button onclick="printSingleModalTx()" class="px-4 py-2.5 rounded-2xl bg-[#EDF4FC] hover:bg-[#dbeafe] text-[#3984e3] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>چاپ رسید</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال پیش‌نمایش و پرینت دسته‌جمعی رسیدها -->
+  <div id="batchReceiptsModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="closeModalById(event, 'batchReceiptsModal')">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-[#CEE1F8] dark:border-slate-800 shadow-2xl pop-in" onclick="event.stopPropagation()">
+      <div class="p-4 sm:p-5 border-b border-[#E4EAEC] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#3984e3] text-white flex items-center justify-center">
+            <i data-lucide="receipt" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-black text-sm sm:text-base text-[#253035] dark:text-white" id="batchModalTitle">پیش‌نمایش رسیدهای انتخاب‌شده</h4>
+            <p class="text-xs text-[#6E8295]" id="batchModalSubtitle">آماده چاپ یا ذخیره PDF</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="triggerBatchPrint()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3984e3] hover:bg-[#256bc4] text-white text-xs sm:text-sm font-bold shadow-xs">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>چاپ / ذخیره PDF دسته‌جمعی</span>
+          </button>
+          <button onclick="document.getElementById('batchReceiptsModal').classList.add('hidden')" class="p-2 rounded-xl hover:bg-[#F2F5F6] dark:hover:bg-slate-800 text-[#6E8295]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="batchSummaryHeader" class="px-4 sm:px-6 py-3 bg-[#EDF4FC]/80 dark:bg-slate-800/80 border-b border-[#CEE1F8] dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+      <div id="batchReceiptsGrid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#F2F5F6]/60 dark:bg-slate-950/60"></div>
+    </div>
+  </div>
+
+  <div id="batchPrintContainer" class="hidden"></div>
+
+  <script>
+    // ==========================================
+    // ۱. آیکون‌های SVG داخلی (بدون وابستگی به اینترنت)
+    // ==========================================
+    const INLINE_ICONS = {
+      'file-up': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+      'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      'file-spreadsheet': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+      'folder-open': '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+      'bot': '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+      'wand-2': '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/>',
+      'key-round': '<path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+      'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+      'send-horizontal': '<path d="m3 3 3 9-3 9 19-9Z"/><path d="M6 12h16"/>',
+      'calendar-range': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M17 14h-6"/><path d="M13 18H7"/>',
+      'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+      'calendar-check': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+      'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      'arrow-down-left': '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+      'arrow-up-right': '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+      'scale': '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+      'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+      'user-minus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" y1="11" x2="16" y2="11"/>',
+      'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+      'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+      'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'globe-lock': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+      'copy': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+      'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      'printer': '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+      'receipt': '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+      'check-square': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',
+      'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>'
+    };
+
+    function refreshIcons() {
+      document.querySelectorAll('[data-lucide]').forEach(el => {
+        const name = el.getAttribute('data-lucide');
+        const paths = INLINE_ICONS[name];
+        if (paths) {
+          const cls = el.getAttribute('class') || 'w-4 h-4';
+          el.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${paths}</svg>`;
+        }
+      });
+    }
+
+    // ==========================================
+    // ۲. بارگذاری کتابخانه اکسل (SheetJS) با پشتیبانی از چند CDN پشتیبان
+    // ==========================================
+    let xlsxLoaderPromise = null;
+    function ensureXlsxLoaded() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (!xlsxLoaderPromise) {
+        const cdns = [
+          'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+          'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+        ];
+        xlsxLoaderPromise = (async () => {
+          for (const url of cdns) {
+            try {
+              await new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = url;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+              });
+              if (window.XLSX) return window.XLSX;
+            } catch (_) {}
+          }
+          xlsxLoaderPromise = null;
+          throw new Error('عدم دسترسی به اینترنت برای دریافت موتور اکسل (SheetJS). لطفاً اتصال اینترنت را بررسی کنید.');
+        })();
+      }
+      return xlsxLoaderPromise;
+    }
+
+    // ==========================================
+    // ۳. تنظیمات اولیه بدون هیچ داده تستی هاردکدشده
+    // ==========================================
+    const INITIAL_META = {
+      owner: "حساب بلوبانک (منتظر فایل اکسل)",
+      branch: "—",
+      openDate: "—",
+      sheba: "—",
+      period: "—",
+      initialBalance: 0,
+      finalBalance: 0,
+      avgBalance: 0,
+      isEmpty: true
+    };
+
+    // ==========================================
+    // ۴. وضعیت سراسری برنامه (State)
+    // ==========================================
+    let currentMeta = { ...INITIAL_META };
+    let allTransactions = [];
+    let filteredTransactions = [];
+    let currencyUnit = 'toman';
+    let currentPage = 1;
+    const pageSize = 25;
+
+    let selectedStartDate = '';
+    let selectedEndDate = '';
+    let calViewState = {
+      start: { year: 1405, month: 9 },
+      end: { year: 1405, month: 9 }
+    };
+
+    let mainChartMode = 'bar';
+    let pieChartMode = 'withdraw';
+    let dailyChartInstance = null;
+    let categoryChartInstance = null;
+    let hourlyChartInstance = null;
+
+    let selectedTxIds = new Set();
+    let currentBatchReceipts = [];
+    let geminiApiKey = localStorage.getItem('blubank_gemini_api_key') || '';
+    let aiConversation = [];
+
+    const PERSIAN_MONTHS = ['', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    const PERSIAN_WEEKDAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+
+    // ==========================================
+    // ۵. یکدست‌سازی متن فارسی، فرمت مبالغ و استخراج/ادغام هوشمند طرف حساب
+    // ==========================================
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function toEnglishDigits(str) {
+      return String(str)
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    /**
+     * یکدست‌سازی کامل متن فارسی و اعداد:
+     * NFKC، تبدیل ي/ى به ی و ك به ک، حذف نیم‌فاصله و فاصله‌های اضافه، تبدیل ارقام به انگلیسی
+     */
+    function normalizePersianText(str, { removeZwnj = true } = {}) {
+      if (str === null || str === undefined) return '';
+      let s = String(str).normalize('NFKC');
+      s = toEnglishDigits(s);
+      s = s.replace(/[يۍېى]/g, 'ی').replace(/[كڪګ]/g, 'ک');
+      // تبدیل انواع فاصله و نیم‌فاصله به فاصله معمولی یا حذف نیم‌فاصله
+      s = s.replace(/[\u200B-\u200D\uFEFF]/g, removeZwnj ? '' : ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+      return s;
+    }
+
+    /**
+     * ساخت کلید استاندارد برای ادغام نام‌های مشابه با فاصله یا ترتیب کلمات متفاوت
+     * مثلاً: «پاک نژادی» و «پاکنژادی» یا «سعادت هیوا» و «هیوا سعادت»
+     */
+    function buildCanonicalNameKey(name) {
+      const norm = normalizePersianText(name, { removeZwnj: true })
+        .replace(/[*،,\-–_().:;/\\]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!norm) return '';
+      const words = norm.split(' ').filter(Boolean).sort();
+      // ترکیب مرتب‌شده بدون فاصله تا اختلاف فاصله بین اجزای اسم (مثل «پاک نژادی» و «پاکنژادی») یکی شود
+      return words.join('');
+    }
+
+    function formatMoney(rialAmount, includeUnit = false) {
+      if (rialAmount === null || rialAmount === undefined || isNaN(rialAmount)) return '۰';
+      const val = currencyUnit === 'toman' ? Math.round(rialAmount / 10) : Math.round(rialAmount);
+      const formatted = Math.abs(val).toLocaleString('en-US');
+      const sign = val < 0 ? '-' : '';
+      const unitStr = includeUnit ? (currencyUnit === 'toman' ? ' تومان' : ' ریال') : '';
+      return toPersianDigits(sign + formatted) + unitStr;
+    }
+
+    function formatShortWords(rialAmount) {
+      if (!rialAmount || isNaN(rialAmount)) return '۰ ' + (currencyUnit === 'toman' ? 'تومان' : 'ریال');
+      const val = Math.abs(currencyUnit === 'toman' ? Math.round(rialAmount / 10) : Math.round(rialAmount));
+      const unit = currencyUnit === 'toman' ? 'تومان' : 'ریال';
+      if (val >= 1000000000) {
+        return toPersianDigits((val / 1000000000).toFixed(2).replace(/\.00$/, '')) + ' میلیارد ' + unit;
+      }
+      if (val >= 1000000) {
+        return toPersianDigits((val / 1000000).toFixed(2).replace(/\.00$/, '')) + ' میلیون ' + unit;
+      }
+      if (val >= 1000) {
+        return toPersianDigits(Math.round(val / 1000).toLocaleString('en-US')) + ' هزار ' + unit;
+      }
+      return toPersianDigits(val) + ' ' + unit;
+    }
+
+    /**
+     * استخراج دقیق اطلاعات طرف حساب، شناسه حساب (شبا/سپرده/کارت)، تشخیص شخص بودن و انتقال بین حساب‌های خود صاحب حساب
+     */
+    function parseCounterpartyInfo(rawDesc, rawType, ownerName) {
+      const desc = normalizePersianText(rawDesc, { removeZwnj: false });
+      const type = normalizePersianText(rawType, { removeZwnj: false });
+      const ownerCanon = buildCanonicalNameKey(ownerName);
+
+      // استخراج شماره شبا، شماره سپرده یا شماره کارت
+      const shebaMatch = desc.match(/IR\d{22,24}/i);
+      const depositAccMatch = desc.match(/شماره سپرده[:\s]+(\d{10,22})/);
+      const cardMatch = desc.match(/شماره[:\s]+(\d{16})/);
+      const accountId = shebaMatch ? shebaMatch[0].toUpperCase()
+        : (depositAccMatch ? 'ACC:' + depositAccMatch[1]
+        : (cardMatch ? 'CARD:' + cardMatch[1] : ''));
+
+      // تشخیص تراکنش‌های غیرشخصی (خرید فروشگاهی/اینترنتی، قبض، شارژ/اینترنت، کارمزد)
+      const isNonPersonType = ['کارمزد', 'قبض', 'اینترنت', 'خرید اینترنتی', 'خرید از فروشگاه'].includes(type)
+        || desc.startsWith('خرید کالا و خدمات')
+        || desc.startsWith('پرداخت قبض')
+        || desc.includes('بابت خرید بسته اینترنتی')
+        || desc.includes('بابت خرید شارژ')
+        || desc.includes('بابت کارمزد');
+
+      if (isNonPersonType) {
+        let label = type || 'تراکنش خدماتی';
+        if (desc.includes('خرید کالا و خدمات')) {
+          const pspMatch = desc.match(/(?:از اینترنت|از پایانه فروش)\s+\d+\s+(.+?)(?:\s+ش\s*م|$)/);
+          label = (pspMatch && pspMatch[1]) ? ('درگاه / پایانه ' + pspMatch[1].trim()) : 'خرید فروشگاهی / اینترنتی';
+        } else if (type === 'کارمزد' || desc.includes('بابت کارمزد')) {
+          label = 'کارمزد بانکی شتاب';
+        } else if (type === 'قبض' || desc.startsWith('پرداخت قبض')) {
+          label = 'پرداخت قبض';
+        } else if (type === 'اینترنت' || desc.includes('بسته اینترنتی') || desc.includes('خرید شارژ')) {
+          label = 'خرید بسته اینترنت / شارژ';
+        }
+
+        return {
+          entity: label,
+          isPerson: false,
+          isSelfTransfer: false,
+          accountId,
+          personKey: '',
+          canonicalName: ''
+        };
+      }
+
+      // استخراج نام بعد از «بنام:» یا «بنام» تا قبل از « از درگاه»، « از کیوسک»، « - » یا انتهای متن
+      let extractedName = '';
+      const benamMatch = desc.match(/بنام\s*:?\s*(.+?)(?=\s+از\s+درگاه|\s+از\s+کیوسک|\s+-\s+|\s+ش\s*م\s*:|$)/);
+      if (benamMatch && benamMatch[1]) {
+        extractedName = benamMatch[1]
+          .replace(/\*/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      if (extractedName) {
+        const canon = buildCanonicalNameKey(extractedName);
+        const isSelf = Boolean(ownerCanon && canon && canon === ownerCanon);
+        const displayEntity = isSelf ? `${extractedName} (حساب شخصی شما)` : extractedName;
+        return {
+          entity: displayEntity,
+          rawPersonName: extractedName,
+          isPerson: true,
+          isSelfTransfer: isSelf,
+          accountId,
+          personKey: canon || accountId || extractedName,
+          canonicalName: canon
+        };
+      }
+
+      return {
+        entity: type || 'تراکنش بانکی',
+        isPerson: false,
+        isSelfTransfer: false,
+        accountId,
+        personKey: '',
+        canonicalName: ''
+      };
+    }
+
+    function enrichTransactions(rawList) {
+      const ownerName = currentMeta.owner || '';
+      // ابتدا کل تراکنش‌ها را پارس می‌کنیم و نگاشت شماره حساب -> نام فرد را می‌سازیم تا اگر یک شخص چند حساب داشت ادغام شوند
+      const preliminary = rawList.map((item, idx) => {
+        const cleanDate = toEnglishDigits(normalizePersianText(item.date || '')).trim();
+        const dateOnly = cleanDate.split(' ')[0] || '';
+        const timeOnly = cleanDate.split(' ')[1] || '00:00:00';
+        const hour = parseInt(timeOnly.split(':')[0] || '0', 10);
+        const normDesc = normalizePersianText(item.desc || '', { removeZwnj: false });
+        const normType = normalizePersianText(item.type || 'سایر', { removeZwnj: false });
+        const cp = parseCounterpartyInfo(normDesc, normType, ownerName);
+        const searchIndex = normalizePersianText(
+          `${normDesc} ${cp.entity} ${normType} ${item.doc || ''} ${cp.accountId}`,
+          { removeZwnj: true }
+        ).toLowerCase();
+
+        return {
+          ...item,
+          id: item.id || (idx + 1),
+          date: cleanDate,
+          dateOnly,
+          timeOnly,
+          hour: isNaN(hour) ? 0 : hour,
+          desc: normDesc,
+          type: normType,
+          entity: cp.entity,
+          rawPersonName: cp.rawPersonName || cp.entity,
+          isPerson: cp.isPerson,
+          isSelfTransfer: cp.isSelfTransfer,
+          accountId: cp.accountId,
+          personKey: cp.personKey,
+          canonicalName: cp.canonicalName,
+          searchIndex
+        };
+      });
+
+      // ادغام هوشمند: اگر یک شناسه حساب (کارت/سپرده/شبا) با نام یکسان یا مرتبط دیده شد، کلید شخص یکپارچه می‌ماند
+      const accountToCanon = {};
+      preliminary.forEach(tx => {
+        if (tx.isPerson && tx.accountId && tx.canonicalName) {
+          accountToCanon[tx.accountId] = tx.canonicalName;
+        }
+      });
+
+      preliminary.forEach(tx => {
+        if (tx.isPerson && tx.accountId && accountToCanon[tx.accountId]) {
+          tx.personKey = accountToCanon[tx.accountId];
+        }
+      });
+
+      return preliminary;
+    }
+
+    // ==========================================
+    // ۶. ایمپورت مستقیم فایل اکسل بلوبانک (پشتیبانی کامل از چند شیت و فایل‌های ۲۰۰۰+ ردیفی)
+    // ==========================================
+    document.getElementById('excelFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        handleExcelFile(file);
+        e.target.value = '';
+      }
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-[#3984e3]', 'bg-[#EDF4FC]/40');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-[#3984e3]', 'bg-[#EDF4FC]/40');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-[#3984e3]', 'bg-[#EDF4FC]/40');
+      const file = e.dataTransfer.files[0];
+      if (file) handleExcelFile(file);
+    });
+
+    function parseNumberFromText(text) {
+      if (typeof text === 'number') return text;
+      const eng = toEnglishDigits(String(text || ''));
+      const m = eng.match(/[-+]?\d[\d,.]*/);
+      return m ? parseFloat(m[0].replace(/,/g, '')) : 0;
+    }
+
+    function detectBluHeaderColumns(row) {
+      let hasDesc = false;
+      let hasDate = false;
+      const map = {};
+      row.forEach((cellVal, cIdx) => {
+        const label = normalizePersianText(cellVal || '');
+        if (label === 'ردیف') map.id = cIdx;
+        else if (label === 'تاریخ') { map.date = cIdx; hasDate = true; }
+        else if (label === 'شماره سند') map.doc = cIdx;
+        else if (label === 'شرح سند') { map.desc = cIdx; hasDesc = true; }
+        else if (label === 'نوع تراکنش') map.type = cIdx;
+        else if (label.startsWith('واریز')) map.deposit = cIdx;
+        else if (label.startsWith('برداشت')) map.withdraw = cIdx;
+        else if (label.startsWith('مانده')) map.balance = cIdx;
+      });
+      return (hasDesc && hasDate) ? map : null;
+    }
+
+    async function handleExcelFile(file) {
+      const dzTitle = document.getElementById('dropZoneTitle');
+      const dzSub = document.getElementById('dropZoneSubtitle');
+      if (dzTitle) dzTitle.textContent = 'در حال پردازش فایل اکسل...';
+      if (dzSub) dzSub.textContent = `لطفاً چند لحظه صبر کنید (${file.name})`;
+
+      try {
+        const XLSXLib = await ensureXlsxLoaded();
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSXLib.read(new Uint8Array(buffer), { type: 'array', cellDates: false });
+
+        let newMeta = {
+          owner: 'صاحب حساب بلوبانک',
+          branch: 'بلوبانک (بانک سامان)',
+          openDate: '—',
+          sheba: '—',
+          period: '—',
+          initialBalance: 0,
+          finalBalance: 0,
+          avgBalance: 0,
+          isEmpty: false,
+          fileName: file.name
+        };
+
+        const parsedTx = [];
+        let foundAnyHeader = false;
+
+        workbook.SheetNames.forEach(sheetName => {
+          const worksheet = workbook.Sheets[sheetName];
+          const rows = XLSXLib.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: false });
+          let colMap = null;
+
+          for (let r = 0; r < rows.length; r++) {
+            const row = rows[r];
+            if (!Array.isArray(row) || row.length === 0) continue;
+
+            const detected = detectBluHeaderColumns(row);
+            if (detected) {
+              colMap = detected;
+              foundAnyHeader = true;
+              continue;
+            }
+
+            // مشخصات حساب در تمام شیت‌ها فقط قبل از رسیدن به سطر هدر جدول تراکنش‌های همان شیت خوانده شود
+            if (!colMap && r < 25) {
+              for (let c = 0; c < row.length; c++) {
+                const cellText = normalizePersianText(row[c] || '', { removeZwnj: false });
+                if (!cellText) continue;
+
+                const extractMetaValue = (prefix) => {
+                  const afterColon = cellText.slice(prefix.length).trim();
+                  if (afterColon) return afterColon;
+                  // اگر مقدار در سلول مجاور قرار گرفته باشد
+                  for (let nc = c + 1; nc < Math.min(c + 5, row.length); nc++) {
+                    const nextVal = normalizePersianText(row[nc] || '', { removeZwnj: false });
+                    if (nextVal) return nextVal;
+                  }
+                  return '';
+                };
+
+                if (cellText.startsWith('نام صاحب حساب:')) {
+                  const val = extractMetaValue('نام صاحب حساب:');
+                  if (val) newMeta.owner = val;
+                } else if (cellText.startsWith('شهر محل افتتاح حساب:')) {
+                  const val = extractMetaValue('شهر محل افتتاح حساب:');
+                  if (val) newMeta.branch = val;
+                } else if (cellText.startsWith('تاریخ افتتاح حساب:')) {
+                  const val = extractMetaValue('تاریخ افتتاح حساب:');
+                  if (val) newMeta.openDate = val;
+                } else if (cellText.startsWith('شماره شبا:')) {
+                  const val = extractMetaValue('شماره شبا:');
+                  if (val) newMeta.sheba = val;
+                } else if (cellText.startsWith('صورتحساب از تاریخ')) {
+                  const val = extractMetaValue('صورتحساب از تاریخ');
+                  if (val) newMeta.period = val;
+                } else if (cellText.startsWith('مانده از قبل:')) {
+                  const val = extractMetaValue('مانده از قبل:');
+                  if (val) newMeta.initialBalance = parseNumberFromText(val);
+                } else if (cellText.startsWith('معدل موجودی:')) {
+                  const val = extractMetaValue('معدل موجودی:');
+                  if (val) newMeta.avgBalance = parseNumberFromText(val);
+                } else if (cellText.startsWith('مانده:')) {
+                  const val = extractMetaValue('مانده:');
+                  if (val) newMeta.finalBalance = parseNumberFromText(val);
+                }
+              }
+              continue;
+            }
+
+            if (!colMap) continue;
+
+            const dateStr = toEnglishDigits(String(row[colMap.date] || '')).trim();
+            const descStr = String(row[colMap.desc] || '').trim();
+
+            if (!dateStr || !descStr) continue;
+            if (!/^\d{4}\/\d{2}\/\d{2}/.test(dateStr)) continue;
+
+            const dep = parseNumberFromText(row[colMap.deposit]);
+            const wit = parseNumberFromText(row[colMap.withdraw]);
+            const bal = parseNumberFromText(row[colMap.balance]);
+
+            parsedTx.push({
+              id: parsedTx.length + 1,
+              date: dateStr,
+              doc: String(row[colMap.doc] || '').trim(),
+              desc: descStr,
+              type: String(row[colMap.type] || 'سایر').trim(),
+              deposit: dep,
+              withdraw: wit,
+              balance: bal
+            });
+          }
+        });
+
+        if (!foundAnyHeader || parsedTx.length === 0) {
+          if (dzTitle) dzTitle.textContent = 'خطا در شناسایی ساختار فایل';
+          if (dzSub) dzSub.textContent = 'ساختار اکسل بلوبانک در این فایل یافت نشد. دوباره تلاش کنید.';
+          showAiSystemNotice('ساختار جدول بلوبانک در این فایل پیدا نشد یا ردیف تراکنشی وجود نداشت.');
+          return;
+        }
+
+        if (!newMeta.finalBalance && parsedTx.length > 0) {
+          newMeta.finalBalance = parsedTx[0].balance;
+        }
+
+        currentMeta = newMeta;
+        selectedTxIds.clear();
+        aiConversation = [];
+        loadDataset(parsedTx);
+
+        if (dzTitle) dzTitle.textContent = 'فایل اکسل با موفقیت بارگذاری شد';
+        if (dzSub) dzSub.innerHTML = `<span class="font-extrabold text-[#00BD92]">${file.name}</span> — ${toPersianDigits(parsedTx.length)} تراکنش واقعی`;
+        showAiSystemNotice(`فایل «${file.name}» با موفقیت پردازش شد! تعداد کل ${toPersianDigits(parsedTx.length)} تراکنش خوانده شد.`);
+      } catch (err) {
+        console.error(err);
+        if (dzTitle) dzTitle.textContent = 'خطا در خواندن فایل';
+        if (dzSub) dzSub.textContent = err.message;
+        showAiSystemNotice('خطا در خواندن فایل اکسل: ' + err.message);
+      }
+    }
+
+    function clearLoadedExcel() {
+      currentMeta = { ...INITIAL_META };
+      selectedTxIds.clear();
+      aiConversation = [];
+
+      const fileInput = document.getElementById('excelFileInput');
+      if (fileInput) fileInput.value = '';
+
+      const dzTitle = document.getElementById('dropZoneTitle');
+      const dzSub = document.getElementById('dropZoneSubtitle');
+      if (dzTitle) dzTitle.textContent = 'بارگذاری فایل اکسل بلوبانک';
+      if (dzSub) dzSub.innerHTML = 'فایل <span class="font-bold text-[#3984e3]">.xlsx</span> خروجی اپلیکیشن بلو را انتخاب یا رها کنید (پردازش ۱۰۰٪ آفلاین).';
+
+      document.getElementById('typeFilter').value = 'ALL';
+      document.getElementById('flowFilter').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('hideFeesCheck').checked = false;
+      document.getElementById('minAmountInput').value = '';
+      document.getElementById('sortSelect').value = 'date_desc';
+
+      loadDataset([]);
+      showAiSystemNotice('فایل اکسل و داده‌های آن پاک شد. اکنون می‌توانید فایل جدیدی بارگذاری کنید.');
+    }
+
+    function loadDataset(rawTxList) {
+      allTransactions = enrichTransactions(rawTxList);
+
+      const headerClearBtn = document.getElementById('headerClearFileBtn');
+      const dzRemoveBtn = document.getElementById('dropZoneRemoveBtn');
+      const dzSelectText = document.getElementById('dropZoneSelectText');
+      if (currentMeta.isEmpty) {
+        if (headerClearBtn) headerClearBtn.classList.add('hidden');
+        if (dzRemoveBtn) dzRemoveBtn.classList.add('hidden');
+        if (dzSelectText) dzSelectText.textContent = 'انتخاب فایل اکسل';
+      } else {
+        if (headerClearBtn) headerClearBtn.classList.remove('hidden');
+        if (dzRemoveBtn) dzRemoveBtn.classList.remove('hidden');
+        if (dzSelectText) dzSelectText.textContent = 'تغییر فایل اکسل';
+      }
+
+      document.getElementById('metaOwner').textContent = currentMeta.owner;
+      const avatarEl = document.getElementById('avatarInitials');
+      if (avatarEl) {
+        if (currentMeta.isEmpty) {
+          avatarEl.textContent = 'ب‌ل';
+        } else {
+          const nameParts = currentMeta.owner.split(' ').filter(Boolean);
+          avatarEl.textContent = nameParts.length >= 2
+            ? (nameParts[0][0] + '‌' + nameParts[1][0])
+            : (currentMeta.owner.slice(0, 2) || 'ب‌ل');
+        }
+      }
+      document.getElementById('metaBranch').textContent = currentMeta.isEmpty
+        ? 'لطفاً فایل .xlsx خروجی صورت‌حساب بلو را بارگذاری کنید'
+        : `شعبه: ${currentMeta.branch} • افتتاح: ${toPersianDigits(currentMeta.openDate)}`;
+      document.getElementById('metaSheba').textContent = currentMeta.sheba;
+      document.getElementById('metaPeriod').textContent = toPersianDigits(currentMeta.period);
+      document.getElementById('metaInitialBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.initialBalance, true);
+      document.getElementById('metaFinalBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.finalBalance, true);
+      document.getElementById('metaAvgBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.avgBalance, true);
+
+      const badge = document.getElementById('dataSourceBadge');
+      badge.innerHTML = currentMeta.isEmpty
+        ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> بدون فایل بارگذاری‌شده`
+        : `<span class="w-1.5 h-1.5 rounded-full bg-[#00BD92]"></span> فایل: ${currentMeta.fileName} (${toPersianDigits(allTransactions.length)} تراکنش)`;
+
+      const dates = allTransactions.map(t => t.dateOnly).filter(Boolean).sort();
+      if (dates.length > 0) {
+        selectedStartDate = dates[0];
+        selectedEndDate = dates[dates.length - 1];
+        const sParts = selectedStartDate.split('/').map(Number);
+        const eParts = selectedEndDate.split('/').map(Number);
+        calViewState.start = { year: sParts[0] || 1405, month: sParts[1] || 9 };
+        calViewState.end = { year: eParts[0] || 1405, month: eParts[1] || 9 };
+      } else {
+        selectedStartDate = '';
+        selectedEndDate = '';
+      }
+
+      updateCalendarDisplays();
+
+      const types = [...new Set(allTransactions.map(t => t.type))].sort();
+      const typeSelect = document.getElementById('typeFilter');
+      typeSelect.innerHTML = '<option value="ALL">همه انواع تراکنش</option>';
+      types.forEach(tp => {
+        const opt = document.createElement('option');
+        opt.value = tp;
+        opt.textContent = tp;
+        typeSelect.appendChild(opt);
+      });
+
+      applyFilters();
+    }
+
+    // ==========================================
+    // ۷. تقویم بازشو اختصاصی شمسی و محاسبه دقیق روزهای تقویمی
+    // ==========================================
+    function getJalaliMonthDays(year, month) {
+      if (month <= 6) return 31;
+      if (month <= 11) return 30;
+      const mod = year % 33;
+      return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod) ? 30 : 29;
+    }
+
+    /**
+     * کسر دقیق تعداد روز تقویمی از یک تاریخ شمسی (YYYY/MM/DD)
+     */
+    function subtractJalaliDays(dateStr, daysToSubtract) {
+      const parts = dateStr.split('/').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
+      let [y, m, d] = parts;
+      let rem = daysToSubtract;
+      while (rem > 0) {
+        if (d > rem) {
+          d -= rem;
+          rem = 0;
+        } else {
+          rem -= d;
+          m -= 1;
+          if (m < 1) {
+            m = 12;
+            y -= 1;
+          }
+          d = getJalaliMonthDays(y, m);
+        }
+      }
+      return `${String(y).padStart(4, '0')}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    }
+
+    function getJalaliFirstWeekday(jy, jm) {
+      let gy = (jy <= 979) ? 621 : 1600;
+      let y = jy - ((jy <= 979) ? 0 : 979);
+      let days = (365 * y) + (Math.floor(y / 33) * 8) + Math.floor(((y % 33) + 3) / 4) + 78 + 1 + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      gy += Math.floor((days - 1) / 365);
+      if (days > 365) days = (days - 1) % 365;
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      const gDate = new Date(gy, gm - 1, gd);
+      return (gDate.getDay() + 1) % 7;
+    }
+
+    function toggleCalendar(which) {
+      const startPop = document.getElementById('startCalendarPopover');
+      const endPop = document.getElementById('endCalendarPopover');
+      if (which === 'start') {
+        endPop.classList.add('hidden');
+        startPop.classList.toggle('hidden');
+        if (!startPop.classList.contains('hidden')) renderCalendar('start');
+      } else {
+        startPop.classList.add('hidden');
+        endPop.classList.toggle('hidden');
+        if (!endPop.classList.contains('hidden')) renderCalendar('end');
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.isConnected) return;
+      const startWrap = document.getElementById('startDateWrapper');
+      const endWrap = document.getElementById('endDateWrapper');
+      if (startWrap && !startWrap.contains(e.target)) {
+        document.getElementById('startCalendarPopover').classList.add('hidden');
+      }
+      if (endWrap && !endWrap.contains(e.target)) {
+        document.getElementById('endCalendarPopover').classList.add('hidden');
+      }
+    });
+
+    function changeCalMonth(which, delta, event) {
+      if (event) event.stopPropagation();
+      let st = calViewState[which];
+      st.month += delta;
+      if (st.month > 12) { st.month = 1; st.year++; }
+      if (st.month < 1) { st.month = 12; st.year--; }
+      renderCalendar(which);
+    }
+
+    function setCalMonthYear(which, year, month, event) {
+      if (event) event.stopPropagation();
+      calViewState[which].year = parseInt(year, 10);
+      calViewState[which].month = parseInt(month, 10);
+      renderCalendar(which);
+    }
+
+    function selectCalDate(which, dateStr, event) {
+      if (event) event.stopPropagation();
+      if (which === 'start') {
+        selectedStartDate = dateStr;
+        if (selectedStartDate > selectedEndDate) selectedEndDate = dateStr;
+        document.getElementById('startCalendarPopover').classList.add('hidden');
+      } else {
+        selectedEndDate = dateStr;
+        if (selectedEndDate < selectedStartDate) selectedStartDate = dateStr;
+        document.getElementById('endCalendarPopover').classList.add('hidden');
+      }
+      document.querySelectorAll('.quick-range-btn').forEach(b => {
+        b.classList.remove('bg-[#3984e3]', 'text-white');
+        b.classList.add('bg-[#F2F5F6]', 'dark:bg-slate-800', 'text-[#6E8295]', 'dark:text-slate-300');
+      });
+      updateCalendarDisplays();
+      applyFilters();
+    }
+
+    function updateCalendarDisplays() {
+      document.getElementById('startDateDisplay').textContent = selectedStartDate ? toPersianDigits(selectedStartDate) : '—';
+      document.getElementById('endDateDisplay').textContent = selectedEndDate ? toPersianDigits(selectedEndDate) : '—';
+    }
+
+    function renderCalendar(which) {
+      const container = document.getElementById(which === 'start' ? 'startCalendarPopover' : 'endCalendarPopover');
+      const { year, month } = calViewState[which];
+      const daysInMonth = getJalaliMonthDays(year, month);
+      const firstWeekday = getJalaliFirstWeekday(year, month);
+      const activeDaysSet = new Set(allTransactions.map(t => t.dateOnly));
+
+      const txYears = allTransactions.map(t => parseInt((t.dateOnly || '').split('/')[0], 10)).filter(Boolean);
+      const minYear = Math.min(...txYears, year - 2, 1400);
+      const maxYear = Math.max(...txYears, year + 2, 1406);
+      let yearOptions = '';
+      for (let y = minYear; y <= maxYear; y++) {
+        yearOptions += `<option value="${y}" ${y === year ? 'selected' : ''}>${toPersianDigits(y)}</option>`;
+      }
+
+      let monthOptions = '';
+      for (let m = 1; m <= 12; m++) {
+        monthOptions += `<option value="${m}" ${m === month ? 'selected' : ''}>${PERSIAN_MONTHS[m]}</option>`;
+      }
+
+      let html = `
+        <div onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between gap-1 pb-2.5 mb-2 border-b border-[#F2F5F6] dark:border-slate-800">
+            <button type="button" onclick="changeCalMonth('${which}', -1, event)" title="ماه قبل" class="p-1.5 rounded-lg hover:bg-[#EDF4FC] dark:hover:bg-slate-800 text-[#3984e3] shrink-0">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-1">
+              <select onchange="setCalMonthYear('${which}', ${year}, this.value, event)" onclick="event.stopPropagation()" class="bg-[#F2F5F6] dark:bg-slate-800 text-[#253035] dark:text-white font-extrabold text-xs rounded-lg px-2 py-1 border border-[#E4EAEC] dark:border-slate-700 focus:outline-none focus:border-[#3984e3]">
+                ${monthOptions}
+              </select>
+              <select onchange="setCalMonthYear('${which}', this.value, ${month}, event)" onclick="event.stopPropagation()" class="bg-[#F2F5F6] dark:bg-slate-800 text-[#253035] dark:text-white font-extrabold text-xs rounded-lg px-2 py-1 border border-[#E4EAEC] dark:border-slate-700 focus:outline-none focus:border-[#3984e3]">
+                ${yearOptions}
+              </select>
+            </div>
+            <button type="button" onclick="changeCalMonth('${which}', 1, event)" title="ماه بعد" class="p-1.5 rounded-lg hover:bg-[#EDF4FC] dark:hover:bg-slate-800 text-[#3984e3] shrink-0">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#6E8295] mb-1.5">
+            ${PERSIAN_WEEKDAYS.map(w => `<div>${w}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-xs">
+      `;
+
+      for (let empty = 0; empty < firstWeekday; empty++) html += `<div></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const fullDate = `${year}/${String(month).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+        const hasTx = activeDaysSet.has(fullDate);
+        const isSelected = (fullDate === selectedStartDate || fullDate === selectedEndDate);
+        const isInRange = (fullDate > selectedStartDate && fullDate < selectedEndDate);
+
+        let btnClass = 'relative h-8 rounded-xl flex flex-col items-center justify-center font-bold transition-colors ';
+        if (isSelected) btnClass += 'bg-[#3984e3] text-white shadow-xs';
+        else if (isInRange) btnClass += 'bg-[#EDF4FC] dark:bg-blue-950/60 text-[#3984e3] dark:text-blue-300';
+        else if (hasTx) btnClass += 'hover:bg-[#EDF4FC] dark:hover:bg-slate-800 text-[#253035] dark:text-slate-100';
+        else btnClass += 'text-slate-400 dark:text-slate-600 hover:bg-[#F2F5F6] dark:hover:bg-slate-800/50';
+
+        const dotHtml = (hasTx && !isSelected) ? `<span class="w-1 h-1 rounded-full bg-[#00BD92] absolute bottom-1"></span>` : '';
+        html += `<button type="button" onclick="selectCalDate('${which}', '${fullDate}', event)" class="${btnClass}">${toPersianDigits(d)}${dotHtml}</button>`;
+      }
+
+      html += `</div></div>`;
+      container.innerHTML = html;
+      refreshIcons();
+    }
+
+    function setQuickRange(rangeType) {
+      document.querySelectorAll('.quick-range-btn').forEach(b => {
+        if (b.dataset.range === rangeType) {
+          b.className = 'quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#3984e3] text-white transition-colors';
+        } else {
+          b.className = 'quick-range-btn shrink-0 px-3 py-1.5 rounded-xl font-bold bg-[#F2F5F6] dark:bg-slate-800 text-[#6E8295] dark:text-slate-300';
+        }
+      });
+
+      const uniqueDates = [...new Set(allTransactions.map(t => t.dateOnly))].sort();
+      if (uniqueDates.length === 0) return;
+
+      const maxDate = uniqueDates[uniqueDates.length - 1];
+      const minDate = uniqueDates[0];
+
+      if (rangeType === 'all') {
+        selectedStartDate = minDate;
+        selectedEndDate = maxDate;
+      } else if (rangeType === 'today') {
+        selectedStartDate = maxDate;
+        selectedEndDate = maxDate;
+      } else {
+        // محاسبه دقیق بر اساس روز تقویمی شمسی (شامل خود روز آخر)
+        const calendarDays = rangeType === '3days' ? 2 : (rangeType === '7days' ? 6 : (rangeType === '15days' ? 14 : 29));
+        const computedStart = subtractJalaliDays(maxDate, calendarDays);
+        selectedStartDate = computedStart < minDate ? minDate : computedStart;
+        selectedEndDate = maxDate;
+      }
+
+      const sParts = selectedStartDate.split('/').map(Number);
+      const eParts = selectedEndDate.split('/').map(Number);
+      calViewState.start = { year: sParts[0] || 1405, month: sParts[1] || 9 };
+      calViewState.end = { year: eParts[0] || 1405, month: eParts[1] || 9 };
+
+      updateCalendarDisplays();
+      applyFilters();
+    }
+
+    // ==========================================
+    // ۸. اعمال فیلترها، KPI و حسابرسی شخص (با جستجوی یکدست‌شده)
+    // ==========================================
+    function applyFilters() {
+      const typeVal = document.getElementById('typeFilter').value;
+      const flowVal = document.getElementById('flowFilter').value;
+      const rawSearchInput = document.getElementById('searchInput').value.trim();
+      const searchVal = normalizePersianText(rawSearchInput, { removeZwnj: true }).toLowerCase();
+      const hideFees = document.getElementById('hideFeesCheck').checked;
+      const minAmountRaw = parseFloat(document.getElementById('minAmountInput').value) || 0;
+      const minRial = currencyUnit === 'toman' ? minAmountRaw * 10 : minAmountRaw;
+
+      filteredTransactions = allTransactions.filter(tx => {
+        if (selectedStartDate && tx.dateOnly < selectedStartDate) return false;
+        if (selectedEndDate && tx.dateOnly > selectedEndDate) return false;
+        if (typeVal !== 'ALL' && tx.type !== typeVal) return false;
+        if (flowVal === 'DEPOSIT' && tx.deposit <= 0) return false;
+        if (flowVal === 'WITHDRAW' && tx.withdraw <= 0) return false;
+        if (hideFees && tx.type === 'کارمزد') return false;
+
+        const txAmount = Math.max(tx.deposit, tx.withdraw);
+        if (minRial > 0 && txAmount < minRial) return false;
+
+        if (searchVal) {
+          if (!tx.searchIndex.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      const sortBy = document.getElementById('sortSelect').value;
+      filteredTransactions.sort((a, b) => {
+        if (sortBy === 'date_desc') return b.date.localeCompare(a.date) || a.id - b.id;
+        if (sortBy === 'date_asc') return a.date.localeCompare(b.date) || b.id - a.id;
+        if (sortBy === 'amount_desc') return Math.max(b.deposit, b.withdraw) - Math.max(a.deposit, a.withdraw);
+        if (sortBy === 'amount_asc') return Math.max(a.deposit, a.withdraw) - Math.max(b.deposit, b.withdraw);
+        return 0;
+      });
+
+      currentPage = 1;
+      updateKPIs();
+      updateCharts();
+      updateTopEntities();
+      renderTable();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('typeFilter').value = 'ALL';
+      document.getElementById('flowFilter').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('hideFeesCheck').checked = false;
+      document.getElementById('minAmountInput').value = '';
+      document.getElementById('sortSelect').value = 'date_desc';
+      setQuickRange('all');
+    }
+
+    function updateKPIs() {
+      let totalDep = 0, totalWit = 0, depCount = 0, witCount = 0;
+      let maxDep = 0, maxWit = 0, totalFees = 0;
+      let sumBal = 0, peakBal = -Infinity, minBal = Infinity;
+
+      filteredTransactions.forEach(tx => {
+        if (tx.deposit > 0) {
+          totalDep += tx.deposit;
+          depCount++;
+          if (tx.deposit > maxDep) maxDep = tx.deposit;
+        }
+        if (tx.withdraw > 0) {
+          totalWit += tx.withdraw;
+          witCount++;
+          if (tx.withdraw > maxWit) maxWit = tx.withdraw;
+        }
+        if (tx.type === 'کارمزد') totalFees += tx.withdraw;
+        sumBal += tx.balance;
+        if (tx.balance > peakBal) peakBal = tx.balance;
+        if (tx.balance < minBal) minBal = tx.balance;
+      });
+
+      const net = totalDep - totalWit;
+      const avgBal = filteredTransactions.length > 0 ? sumBal / filteredTransactions.length : 0;
+
+      document.getElementById('kpiDeposit').textContent = formatMoney(totalDep);
+      document.getElementById('kpiDepositCount').textContent = `${toPersianDigits(depCount)} تراکنش (${formatShortWords(totalDep)})`;
+      document.getElementById('kpiMaxDeposit').textContent = `سقف: ${formatShortWords(maxDep)}`;
+
+      document.getElementById('kpiWithdraw').textContent = formatMoney(totalWit);
+      document.getElementById('kpiWithdrawCount').textContent = `${toPersianDigits(witCount)} تراکنش (${formatShortWords(totalWit)})`;
+      document.getElementById('kpiMaxWithdraw').textContent = `سقف: ${formatShortWords(maxWit)}`;
+
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = (net > 0 ? '+' : '') + formatMoney(net);
+      netEl.className = `text-xl sm:text-2xl font-black tracking-tight ${net >= 0 ? 'text-[#00BD92]' : 'text-rose-500'}`;
+
+      document.getElementById('kpiTotalCount').textContent = `${toPersianDigits(filteredTransactions.length)} تراکنش (${formatShortWords(net)})`;
+      document.getElementById('kpiTotalFees').textContent = `کارمزد: ${formatShortWords(totalFees)}`;
+
+      document.getElementById('kpiAvgBalance').textContent = formatMoney(avgBal);
+      document.getElementById('kpiPeakBalance').textContent = `سقف: ${filteredTransactions.length ? formatShortWords(peakBal) : '۰'}`;
+      document.getElementById('kpiMinBalance').textContent = `کف: ${filteredTransactions.length ? formatShortWords(minBal) : '۰'}`;
+
+      const searchRaw = document.getElementById('searchInput').value.trim();
+      const banner = document.getElementById('personAuditBanner');
+      if (searchRaw.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('personAuditQuery').textContent = searchRaw;
+        document.getElementById('personAuditRange').textContent = `(${toPersianDigits(selectedStartDate)} تا ${toPersianDigits(selectedEndDate)})`;
+        document.getElementById('personAuditPaid').textContent = formatMoney(totalWit, true);
+        document.getElementById('personAuditReceived').textContent = formatMoney(totalDep, true);
+        document.getElementById('personAuditCount').textContent = `${toPersianDigits(filteredTransactions.length)} تراکنش`;
+        refreshIcons();
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // ۹. نمودارهای گرافیکی Chart.js
+    // ==========================================
+    function switchMainChart(mode) {
+      mainChartMode = mode;
+      document.getElementById('btnChartBar').className = mode === 'bar'
+        ? 'px-3 py-1 rounded-lg bg-[#3984e3] text-white'
+        : 'px-3 py-1 rounded-lg text-[#6E8295] dark:text-slate-400';
+      document.getElementById('btnChartLine').className = mode === 'line'
+        ? 'px-3 py-1 rounded-lg bg-[#3984e3] text-white'
+        : 'px-3 py-1 rounded-lg text-[#6E8295] dark:text-slate-400';
+      updateCharts();
+    }
+
+    function switchPieMode(mode) {
+      pieChartMode = mode;
+      document.getElementById('btnPieWithdraw').className = mode === 'withdraw'
+        ? 'px-2.5 py-1 rounded-lg bg-rose-500 text-white'
+        : 'px-2.5 py-1 rounded-lg text-[#6E8295] dark:text-slate-400';
+      document.getElementById('btnPieDeposit').className = mode === 'deposit'
+        ? 'px-2.5 py-1 rounded-lg bg-[#00BD92] text-white'
+        : 'px-2.5 py-1 rounded-lg text-[#6E8295] dark:text-slate-400';
+      updateCharts();
+    }
+
+    function updateCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#6E8295';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(206, 225, 248, 0.45)';
+      const divisor = currencyUnit === 'toman' ? 10 : 1;
+
+      const dailyMap = {};
+      [...filteredTransactions].reverse().forEach(tx => {
+        if (!dailyMap[tx.dateOnly]) {
+          dailyMap[tx.dateOnly] = { deposit: 0, withdraw: 0, endBalance: tx.balance };
+        }
+        dailyMap[tx.dateOnly].deposit += tx.deposit;
+        dailyMap[tx.dateOnly].withdraw += tx.withdraw;
+        dailyMap[tx.dateOnly].endBalance = tx.balance;
+      });
+
+      const sortedDays = Object.keys(dailyMap).sort();
+      const labels = sortedDays.map(d => toPersianDigits(d.slice(5)));
+      const depSeries = sortedDays.map(d => Math.round(dailyMap[d].deposit / divisor));
+      const witSeries = sortedDays.map(d => Math.round(dailyMap[d].withdraw / divisor));
+      const balSeries = sortedDays.map(d => Math.round(dailyMap[d].endBalance / divisor));
+
+      if (dailyChartInstance) dailyChartInstance.destroy();
+      const ctxDaily = document.getElementById('dailyChart').getContext('2d');
+
+      const datasets = mainChartMode === 'bar'
+        ? [
+            { label: 'واریز', data: depSeries, backgroundColor: '#00BD92', borderRadius: 6, maxBarThickness: 20 },
+            { label: 'برداشت', data: witSeries, backgroundColor: '#f43f5e', borderRadius: 6, maxBarThickness: 20 }
+          ]
+        : [
+            {
+              label: 'مانده پایان روز',
+              data: balSeries,
+              borderColor: '#3984e3',
+              backgroundColor: 'rgba(57, 132, 227, 0.14)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#3984e3'
+            }
+          ];
+
+      dailyChartInstance = new Chart(ctxDaily, {
+        type: mainChartMode === 'bar' ? 'bar' : 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { family: 'Vazirmatn', weight: '700' } } },
+            tooltip: {
+              rtl: true,
+              bodyFont: { family: 'Vazirmatn' },
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${toPersianDigits(ctx.parsed.y.toLocaleString())} ${currencyUnit === 'toman' ? 'تومان' : 'ریال'}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11 } }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: textColor,
+                font: { family: 'Vazirmatn', size: 11 },
+                callback: (v) => toPersianDigits(v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v.toLocaleString())
+              },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      const catMap = {};
+      filteredTransactions.forEach(tx => {
+        const val = pieChartMode === 'withdraw' ? tx.withdraw : tx.deposit;
+        if (val > 0) catMap[tx.type] = (catMap[tx.type] || 0) + val;
+      });
+
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const palette = ['#3984e3', '#00BD92', '#f59e0b', '#f43f5e', '#06b6d4', '#6366f1', '#84cc16', '#ec4899'];
+
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      const ctxCat = document.getElementById('categoryChart').getContext('2d');
+      categoryChartInstance = new Chart(ctxCat, {
+        type: 'doughnut',
+        data: {
+          labels: catEntries.map(e => e[0]),
+          datasets: [{
+            data: catEntries.map(e => Math.round(e[1] / divisor)),
+            backgroundColor: palette,
+            borderWidth: 2,
+            borderColor: isDark ? '#0f172a' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              rtl: true,
+              bodyFont: { family: 'Vazirmatn' },
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${toPersianDigits(ctx.parsed.toLocaleString())} ${currencyUnit === 'toman' ? 'تومان' : 'ریال'}`
+              }
+            }
+          }
+        }
+      });
+
+      const totalCatVal = catEntries.reduce((acc, e) => acc + e[1], 0);
+      const legendBox = document.getElementById('categoryLegend');
+      legendBox.innerHTML = catEntries.length === 0
+        ? '<div class="text-center text-[#6E8295] py-4">داده‌ای یافت نشد</div>'
+        : catEntries.map(([name, val], i) => {
+            const pct = totalCatVal > 0 ? Math.round((val / totalCatVal) * 100) : 0;
+            return `
+              <div class="flex items-center justify-between py-1 px-1.5 rounded-lg hover:bg-[#F2F5F6] dark:hover:bg-slate-800">
+                <div class="flex items-center gap-2 truncate">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+                  <span class="font-bold text-[#253035] dark:text-slate-200 truncate">${name}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[#6E8295]">${toPersianDigits(pct)}٪</span>
+                  <span class="font-extrabold text-[#253035] dark:text-white">${formatMoney(val)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const hourlyCounts = new Array(24).fill(0);
+      filteredTransactions.forEach(tx => {
+        if (tx.hour >= 0 && tx.hour < 24) hourlyCounts[tx.hour]++;
+      });
+
+      if (hourlyChartInstance) hourlyChartInstance.destroy();
+      const ctxHour = document.getElementById('hourlyChart').getContext('2d');
+      hourlyChartInstance = new Chart(ctxHour, {
+        type: 'bar',
+        data: {
+          labels: hourlyCounts.map((_, h) => toPersianDigits(String(h).padStart(2, '0'))),
+          datasets: [{ label: 'تعداد تراکنش', data: hourlyCounts, backgroundColor: '#3984e3', borderRadius: 4 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 }, maxRotation: 0 }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 }, stepSize: 5 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      const peakHour = hourlyCounts.indexOf(Math.max(...hourlyCounts));
+      const busierDay = sortedDays.reduce((best, d) => {
+        const vol = dailyMap[d].deposit + dailyMap[d].withdraw;
+        return vol > best.vol ? { day: d, vol } : best;
+      }, { day: '—', vol: 0 });
+
+      document.getElementById('smartInsightsBox').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#6E8295]">ساعت اوج تراکنش‌ها:</span>
+          <span class="font-extrabold text-[#3984e3]">${filteredTransactions.length ? `ساعت ${toPersianDigits(peakHour)} تا ${toPersianDigits((peakHour + 1) % 24)}` : '—'}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#6E8295]">پرحجم‌ترین روز مالی:</span>
+          <span class="font-extrabold text-[#253035] dark:text-white">${toPersianDigits(busierDay.day)}</span>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // ۱۰. برترین دریافت‌کنندگان و واریزکنندگان (ادغام هوشمند و حذف خرید/قبض/کارمزد)
+    // ==========================================
+    function updateTopEntities() {
+      const recipients = {};
+      const senders = {};
+
+      filteredTransactions.forEach(tx => {
+        // فقط اشخاص/مقصدهای انتقال حقیقی و حقوقی را در لیست «انتقال به افراد» می‌آوریم (نه خرید، قبض، شارژ و کارمزد)
+        if (!tx.isPerson) return;
+
+        const key = tx.personKey || tx.entity;
+        if (tx.withdraw > 0) {
+          if (!recipients[key]) {
+            recipients[key] = {
+              displayName: tx.entity,
+              searchTerm: tx.rawPersonName || tx.entity,
+              total: 0,
+              count: 0,
+              accounts: new Set(),
+              isSelf: tx.isSelfTransfer
+            };
+          }
+          recipients[key].total += tx.withdraw;
+          recipients[key].count++;
+          if (tx.accountId) recipients[key].accounts.add(tx.accountId);
+        }
+
+        if (tx.deposit > 0) {
+          if (!senders[key]) {
+            senders[key] = {
+              displayName: tx.entity,
+              searchTerm: tx.rawPersonName || tx.entity,
+              total: 0,
+              count: 0,
+              accounts: new Set(),
+              isSelf: tx.isSelfTransfer
+            };
+          }
+          senders[key].total += tx.deposit;
+          senders[key].count++;
+          if (tx.accountId) senders[key].accounts.add(tx.accountId);
+        }
+      });
+
+      const topRec = Object.values(recipients).sort((a, b) => b.total - a.total).slice(0, 5);
+      const topSnd = Object.values(senders).sort((a, b) => b.total - a.total).slice(0, 5);
+
+      const recMax = topRec[0] ? topRec[0].total : 1;
+      document.getElementById('topRecipientsList').innerHTML = topRec.length === 0
+        ? '<div class="text-xs text-[#6E8295] text-center py-6">انتقال شخصی در این بازه ثبت نشده است</div>'
+        : topRec.map(info => {
+            const pct = Math.round((info.total / recMax) * 100);
+            const accBadge = info.accounts.size > 1
+              ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-slate-800 text-[#3984e3] text-[10px] font-bold mr-1">${toPersianDigits(info.accounts.size)} حساب</span>`
+              : '';
+            const selfBadge = info.isSelf
+              ? `<span class="px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-600 text-[10px] font-bold mr-1">حساب خودتان</span>`
+              : '';
+            return `
+              <div class="cursor-pointer group" onclick="quickSearchEntity('${info.searchTerm.replace(/'/g, "\\'")}')">
+                <div class="flex items-center justify-between text-xs mb-1 gap-2">
+                  <span class="font-bold text-[#253035] dark:text-slate-200 group-hover:text-[#3984e3] truncate">${info.displayName}${selfBadge}${accBadge}</span>
+                  <span class="font-extrabold text-rose-500 shrink-0">${formatMoney(info.total)} <span class="text-[10px] font-normal text-[#6E8295]">(${toPersianDigits(info.count)} بار)</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-[#F2F5F6] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const sndMax = topSnd[0] ? topSnd[0].total : 1;
+      document.getElementById('topSendersList').innerHTML = topSnd.length === 0
+        ? '<div class="text-xs text-[#6E8295] text-center py-6">واریز از مبدا مشخصی در این بازه ثبت نشده است</div>'
+        : topSnd.map(info => {
+            const pct = Math.round((info.total / sndMax) * 100);
+            const accBadge = info.accounts.size > 1
+              ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-slate-800 text-[#3984e3] text-[10px] font-bold mr-1">${toPersianDigits(info.accounts.size)} حساب</span>`
+              : '';
+            const selfBadge = info.isSelf
+              ? `<span class="px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-600 text-[10px] font-bold mr-1">حساب خودتان</span>`
+              : '';
+            return `
+              <div class="cursor-pointer group" onclick="quickSearchEntity('${info.searchTerm.replace(/'/g, "\\'")}')">
+                <div class="flex items-center justify-between text-xs mb-1 gap-2">
+                  <span class="font-bold text-[#253035] dark:text-slate-200 group-hover:text-[#3984e3] truncate">${info.displayName}${selfBadge}${accBadge}</span>
+                  <span class="font-extrabold text-[#00BD92] shrink-0">${formatMoney(info.total)} <span class="text-[10px] font-normal text-[#6E8295]">(${toPersianDigits(info.count)} بار)</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-[#F2F5F6] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-[#00BD92] rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function quickSearchEntity(name) {
+      document.getElementById('searchInput').value = name;
+      applyFilters();
+    }
+
+    // ==========================================
+    // ۱۱. جدول تراکنش‌ها، نمای موبایل و رسید دسته‌جمعی
+    // ==========================================
+    function getTypeBadge(type) {
+      const map = {
+        'خرید اینترنتی': 'bg-[#EDF4FC] text-[#3984e3] border-[#CEE1F8]',
+        'خرید از فروشگاه': 'bg-indigo-50 text-indigo-600 border-indigo-200',
+        'انتقال به کارت': 'bg-rose-50 text-rose-600 border-rose-200',
+        'انتقال به سپرده': 'bg-orange-50 text-orange-600 border-orange-200',
+        'دریافت پایا': 'bg-[#00BD92]/12 text-[#009975] border-[#00BD92]/30',
+        'دریافت پل': 'bg-teal-50 text-teal-700 border-teal-200',
+        'دریافت ساتنا': 'bg-[#00BD92]/12 text-[#009975] border-[#00BD92]/30',
+        'دریافت از سپرده': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'دریافت از کارت': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'کارمزد': 'bg-[#F2F5F6] text-[#6E8295] border-[#E4EAEC]',
+        'قبض': 'bg-amber-50 text-amber-700 border-amber-200',
+        'اینترنت': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+      };
+      const cls = map[type] || 'bg-[#F2F5F6] text-[#253035] border-[#E4EAEC]';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${cls} whitespace-nowrap">${type}</span>`;
+    }
+
+    function renderTable() {
+      const total = filteredTransactions.length;
+      document.getElementById('tableBadgeCount').textContent = `${toPersianDigits(total)} مورد`;
+
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, total);
+      const slice = filteredTransactions.slice(startIdx, endIdx);
+
+      const tbody = document.getElementById('transactionsTableBody');
+      const mobileCards = document.getElementById('mobileTransactionsCards');
+
+      updateSelectionToolbarUI();
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-[#6E8295] font-bold">هیچ تراکنشی با این فیلترها پیدا نشد.</td></tr>`;
+        mobileCards.innerHTML = `<div class="py-10 text-center text-xs text-[#6E8295] font-bold">هیچ تراکنشی با این فیلترها پیدا نشد.</div>`;
+      } else {
+        mobileCards.innerHTML = slice.map(tx => {
+          const isDep = tx.deposit > 0;
+          const isChecked = selectedTxIds.has(tx.id);
+          const amountText = isDep ? ('+' + formatMoney(tx.deposit)) : ('-' + formatMoney(tx.withdraw));
+          const amountColor = isDep ? 'text-[#00BD92]' : 'text-rose-500';
+          return `
+            <div class="p-3.5 ${isChecked ? 'bg-[#EDF4FC]/60 dark:bg-blue-950/30' : ''} transition-colors">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTxSelection(${tx.id}, this.checked)" class="mt-1 w-4 h-4 rounded accent-[#3984e3] shrink-0 cursor-pointer" />
+                <div class="min-w-0 flex-1 cursor-pointer" onclick="openTxModal(${tx.id})">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${getTypeBadge(tx.type)}
+                        <span class="text-[11px] text-[#6E8295] font-mono">${toPersianDigits(tx.dateOnly)} • ${toPersianDigits(tx.timeOnly.slice(0, 5))}</span>
+                      </div>
+                      <div class="font-extrabold text-xs text-[#253035] dark:text-white mt-1.5 truncate">${tx.entity}</div>
+                    </div>
+                    <div class="text-left shrink-0">
+                      <div class="text-sm font-black ${amountColor}" dir="ltr">${amountText}</div>
+                      <div class="text-[10px] text-[#6E8295] mt-0.5">مانده: ${formatMoney(tx.balance)}</div>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-[#6E8295] dark:text-slate-400 truncate mt-1.5">${tx.desc}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        tbody.innerHTML = slice.map(tx => {
+          const isDep = tx.deposit > 0;
+          const isChecked = selectedTxIds.has(tx.id);
+          return `
+            <tr class="${isChecked ? 'bg-[#EDF4FC]/65 dark:bg-blue-950/30' : 'hover:bg-[#EDF4FC]/45 dark:hover:bg-slate-800/50'} transition-colors">
+              <td class="py-3.5 px-3 text-center">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTxSelection(${tx.id}, this.checked)" class="w-4 h-4 rounded accent-[#3984e3] cursor-pointer" />
+              </td>
+              <td class="py-3.5 px-3 text-center text-xs font-bold text-[#6E8295] cursor-pointer" onclick="openTxModal(${tx.id})">${toPersianDigits(tx.id)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap cursor-pointer" onclick="openTxModal(${tx.id})">
+                <div class="text-xs font-extrabold text-[#253035] dark:text-slate-100">${toPersianDigits(tx.dateOnly)}</div>
+                <div class="text-[11px] text-[#6E8295] font-mono">${toPersianDigits(tx.timeOnly)}</div>
+              </td>
+              <td class="py-3.5 px-4 cursor-pointer" onclick="openTxModal(${tx.id})">${getTypeBadge(tx.type)}</td>
+              <td class="py-3.5 px-4 max-w-xs sm:max-w-md cursor-pointer" onclick="openTxModal(${tx.id})">
+                <div class="font-extrabold text-[#253035] dark:text-slate-100 text-xs sm:text-sm truncate">${tx.entity}</div>
+                <div class="text-[11px] text-[#6E8295] dark:text-slate-400 truncate mt-0.5">${tx.desc}</div>
+              </td>
+              <td class="py-3.5 px-4 text-left whitespace-nowrap font-black text-[#00BD92] cursor-pointer" onclick="openTxModal(${tx.id})">
+                ${isDep ? '+' + formatMoney(tx.deposit) : '—'}
+              </td>
+              <td class="py-3.5 px-4 text-left whitespace-nowrap font-black text-rose-500 cursor-pointer" onclick="openTxModal(${tx.id})">
+                ${!isDep && tx.withdraw > 0 ? '-' + formatMoney(tx.withdraw) : '—'}
+              </td>
+              <td class="py-3.5 px-4 text-left whitespace-nowrap font-extrabold text-[#253035] dark:text-slate-200 cursor-pointer" onclick="openTxModal(${tx.id})">
+                ${formatMoney(tx.balance)}
+              </td>
+              <td class="py-3.5 px-3 text-center">
+                <button aria-label="مشاهده رسید" onclick="openTxModal(${tx.id})" class="p-2 rounded-xl bg-[#EDF4FC] dark:bg-slate-800 text-[#3984e3] hover:bg-[#3984e3] hover:text-white transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = total === 0
+        ? '۰ تراکنش'
+        : `نمایش ${toPersianDigits(startIdx + 1)} تا ${toPersianDigits(endIdx)} از ${toPersianDigits(total)} تراکنش`;
+
+      let pagHtml = '';
+      if (totalPages > 1) {
+        pagHtml += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-[#E4EAEC] dark:border-slate-700 disabled:opacity-40 hover:bg-[#EDF4FC] font-bold">قبلی</button>`;
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+            const active = p === currentPage ? 'bg-[#3984e3] text-white border-[#3984e3]' : 'border-[#E4EAEC] dark:border-slate-700 hover:bg-[#EDF4FC]';
+            pagHtml += `<button onclick="goToPage(${p})" class="w-8 h-8 rounded-xl border font-bold ${active}">${toPersianDigits(p)}</button>`;
+          } else if (Math.abs(p - currentPage) === 2) {
+            pagHtml += `<span class="px-1 text-[#6E8295]">...</span>`;
+          }
+        }
+        pagHtml += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-[#E4EAEC] dark:border-slate-700 disabled:opacity-40 hover:bg-[#EDF4FC] font-bold">بعدی</button>`;
+      }
+      document.getElementById('paginationControls').innerHTML = pagHtml;
+    }
+
+    function goToPage(p) {
+      currentPage = p;
+      renderTable();
+    }
+
+    function toggleTxSelection(id, checked) {
+      if (checked) selectedTxIds.add(id);
+      else selectedTxIds.delete(id);
+      updateSelectionToolbarUI();
+      renderTable();
+    }
+
+    function toggleSelectCurrentPage(checked) {
+      const startIdx = (currentPage - 1) * pageSize;
+      const slice = filteredTransactions.slice(startIdx, startIdx + pageSize);
+      slice.forEach(tx => {
+        if (checked) selectedTxIds.add(tx.id);
+        else selectedTxIds.delete(tx.id);
+      });
+      updateSelectionToolbarUI();
+      renderTable();
+    }
+
+    function toggleSelectAllFiltered() {
+      const allSelected = filteredTransactions.length > 0 && filteredTransactions.every(tx => selectedTxIds.has(tx.id));
+      if (allSelected) {
+        filteredTransactions.forEach(tx => selectedTxIds.delete(tx.id));
+      } else {
+        filteredTransactions.forEach(tx => selectedTxIds.add(tx.id));
+      }
+      updateSelectionToolbarUI();
+      renderTable();
+    }
+
+    function updateSelectionToolbarUI() {
+      const badge = document.getElementById('selectedBadgeCount');
+      const btnText = document.getElementById('batchReceiptBtnText');
+      const selectAllText = document.getElementById('selectAllBtnText');
+      const count = selectedTxIds.size;
+
+      if (count > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = `${toPersianDigits(count)} انتخاب شده`;
+        btnText.textContent = `رسید و پرینت (${toPersianDigits(count)} مورد)`;
+      } else {
+        badge.classList.add('hidden');
+        btnText.textContent = 'رسید و پرینت دسته‌جمعی';
+      }
+
+      const allSelected = filteredTransactions.length > 0 && filteredTransactions.every(tx => selectedTxIds.has(tx.id));
+      selectAllText.textContent = allSelected ? 'لغو انتخاب همه' : 'انتخاب همه';
+
+      const headerCheck = document.getElementById('headerSelectPageCheck');
+      if (headerCheck) {
+        const startIdx = (currentPage - 1) * pageSize;
+        const slice = filteredTransactions.slice(startIdx, startIdx + pageSize);
+        headerCheck.checked = slice.length > 0 && slice.every(tx => selectedTxIds.has(tx.id));
+      }
+    }
+
+    function openBatchReceiptsModal(useAllFiltered = false) {
+      let targetList = [];
+      if (!useAllFiltered && selectedTxIds.size > 0) {
+        targetList = allTransactions.filter(tx => selectedTxIds.has(tx.id));
+      } else {
+        targetList = [...filteredTransactions];
+      }
+      if (targetList.length === 0) return;
+      currentBatchReceipts = targetList;
+
+      let totalDep = 0, totalWit = 0;
+      targetList.forEach(tx => {
+        totalDep += tx.deposit;
+        totalWit += tx.withdraw;
+      });
+
+      const searchLabel = document.getElementById('searchInput').value.trim();
+      document.getElementById('batchModalTitle').textContent = searchLabel
+        ? `رسیدهای تراکنش مربوط به «${searchLabel}» (${toPersianDigits(targetList.length)} رسید)`
+        : `رسیدهای تراکنش بلوبانک (${toPersianDigits(targetList.length)} رسید)`;
+      document.getElementById('batchModalSubtitle').textContent = `بازه زمانی: ${toPersianDigits(selectedStartDate)} تا ${toPersianDigits(selectedEndDate)} • صاحب حساب: ${currentMeta.owner}`;
+
+      document.getElementById('batchSummaryHeader').innerHTML = `
+        <div class="flex flex-wrap items-center gap-4">
+          <span>تعداد رسیدها: <strong class="text-[#3984e3] font-black">${toPersianDigits(targetList.length)} عدد</strong></span>
+          <span>جمع پرداختی (برداشت): <strong class="text-rose-500 font-black">${formatMoney(totalWit, true)}</strong></span>
+          <span>جمع دریافتی (واریز): <strong class="text-[#00BD92] font-black">${formatMoney(totalDep, true)}</strong></span>
+        </div>
+        <span class="text-[11px] text-[#6E8295] font-bold">واحد: ${currencyUnit === 'toman' ? 'تومان' : 'ریال'}</span>
+      `;
+
+      const cardsHtml = targetList.map(tx => {
+        const isDep = tx.deposit > 0;
+        const amt = isDep ? tx.deposit : tx.withdraw;
+        return `
+          <div class="receipt-print-card bg-white dark:bg-slate-900 rounded-2xl border border-[#CEE1F8] dark:border-slate-700 overflow-hidden shadow-xs flex flex-col justify-between">
+            <div class="bg-[#EDF4FC] dark:bg-slate-800 px-4 py-2.5 border-b border-[#CEE1F8] dark:border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#3984e3] text-white text-xs font-black flex items-center justify-center">ب</span>
+                <span class="font-extrabold text-xs text-[#253035] dark:text-white">${tx.type}</span>
+              </div>
+              <span class="text-[11px] font-mono text-[#6E8295]" dir="ltr">${toPersianDigits(tx.date)}</span>
+            </div>
+            <div class="p-4 space-y-2 text-xs">
+              <div class="text-center pb-2.5 border-b border-dashed border-[#E4EAEC] dark:border-slate-700">
+                <div class="text-[10px] text-[#6E8295]">${isDep ? 'واریز به حساب' : 'برداشت از حساب'}</div>
+                <div class="text-lg font-black ${isDep ? 'text-[#00BD92]' : 'text-rose-500'} mt-0.5">${isDep ? '+' : '-'}${formatMoney(amt, true)}</div>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-[#6E8295]">طرف حساب:</span>
+                <span class="font-extrabold text-[#253035] dark:text-white text-left">${tx.entity}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-[#6E8295]">شماره سند:</span>
+                <span class="font-mono font-bold text-[#253035] dark:text-white">${toPersianDigits(tx.doc)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-[#6E8295]">مانده پس از تراکنش:</span>
+                <span class="font-bold text-[#3984e3]">${formatMoney(tx.balance, true)}</span>
+              </div>
+              <div class="pt-1.5 text-[11px] text-[#6E8295] dark:text-slate-400 bg-[#F2F5F6] dark:bg-slate-800/70 p-2.5 rounded-xl leading-relaxed">
+                ${tx.desc}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('batchReceiptsGrid').innerHTML = cardsHtml;
+      document.getElementById('batchReceiptsModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function triggerBatchPrint() {
+      const printBox = document.getElementById('batchPrintContainer');
+      const title = document.getElementById('batchModalTitle').textContent;
+      const sub = document.getElementById('batchModalSubtitle').textContent;
+      const summary = document.getElementById('batchSummaryHeader').innerHTML;
+      const grid = document.getElementById('batchReceiptsGrid').innerHTML;
+
+      printBox.innerHTML = `
+        <div style="direction: rtl; font-family: 'Vazirmatn', Tahoma, sans-serif;">
+          <div style="border-bottom: 2px solid #3984e3; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 900; color: #253035;">${title}</h2>
+              <p style="margin: 4px 0 0; font-size: 11px; color: #6E8295;">${sub}</p>
+            </div>
+            <div style="font-weight: 900; color: #3984e3; font-size: 18px;">بلوبانک</div>
+          </div>
+          <div style="background: #EDF4FC; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 12px; display: flex; justify-content: space-between;">
+            ${summary}
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            ${grid}
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printSingleModalTx() {
+      if (!currentModalTx) return;
+      const isDep = currentModalTx.deposit > 0;
+      const amt = isDep ? currentModalTx.deposit : currentModalTx.withdraw;
+      document.getElementById('batchModalTitle').textContent = `رسید تراکنش بلوبانک - ${currentModalTx.entity}`;
+      document.getElementById('batchModalSubtitle').textContent = `تاریخ: ${toPersianDigits(currentModalTx.date)} • صاحب حساب: ${currentMeta.owner}`;
+      document.getElementById('batchSummaryHeader').innerHTML = `<span>شماره سند: <strong>${toPersianDigits(currentModalTx.doc)}</strong></span><span>مبلغ: <strong>${formatMoney(amt, true)}</strong></span>`;
+      document.getElementById('batchReceiptsGrid').innerHTML = `
+        <div class="receipt-print-card" style="border: 1.5px solid #CEE1F8; border-radius: 14px; overflow: hidden; grid-column: span 2;">
+          <div style="background: #EDF4FC; padding: 10px 14px; font-weight: bold; font-size: 13px; display: flex; justify-content: space-between;">
+            <span>${currentModalTx.type}</span>
+            <span dir="ltr">${toPersianDigits(currentModalTx.date)}</span>
+          </div>
+          <div style="padding: 16px; font-size: 12px; line-height: 2;">
+            <div><strong>مبلغ تراکنش:</strong> ${isDep ? '+' : '-'}${formatMoney(amt, true)}</div>
+            <div><strong>طرف حساب:</strong> ${currentModalTx.entity}</div>
+            <div><strong>شماره سند:</strong> ${toPersianDigits(currentModalTx.doc)}</div>
+            <div><strong>مانده پس از تراکنش:</strong> ${formatMoney(currentModalTx.balance, true)}</div>
+            <div style="margin-top: 8px; background: #F2F5F6; padding: 10px; border-radius: 8px;"><strong>شرح سند:</strong> ${currentModalTx.desc}</div>
+          </div>
+        </div>
+      `;
+      triggerBatchPrint();
+    }
+
+    // ==========================================
+    // ۱۲. بلو ایجنت (هوش مصنوعی جمنای با حافظه کامل بازه)
+    // ==========================================
+    function updateApiStatusIndicator() {
+      const dot = document.getElementById('apiStatusDot');
+      if (!dot) return;
+      dot.className = geminiApiKey && geminiApiKey.trim().length > 10
+        ? 'w-2 h-2 rounded-full bg-[#00BD92] absolute top-1 right-1 ring-2 ring-white dark:ring-slate-900'
+        : 'w-2 h-2 rounded-full bg-amber-500 absolute top-1 right-1 ring-2 ring-white dark:ring-slate-900';
+    }
+
+    function openAiSettingsModal() {
+      document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+      document.getElementById('aiSettingsModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function saveGeminiApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      geminiApiKey = val;
+      localStorage.setItem('blubank_gemini_api_key', val);
+      updateApiStatusIndicator();
+      document.getElementById('aiSettingsModal').classList.add('hidden');
+      showAiSystemNotice(val ? 'کلید API جمنای ذخیره شد. اکنون می‌توانید سوالات خود را بپرسید.' : 'کلید API خالی است.');
+    }
+
+    function removeGeminiApiKey() {
+      geminiApiKey = '';
+      localStorage.removeItem('blubank_gemini_api_key');
+      document.getElementById('geminiApiKeyInput').value = '';
+      updateApiStatusIndicator();
+      document.getElementById('aiSettingsModal').classList.add('hidden');
+    }
+
+    function clearAiChat() {
+      aiConversation = [];
+      const box = document.getElementById('aiChatMessages');
+      box.innerHTML = '';
+      showAiSystemNotice('تاریخچه گفتگو پاک شد. سوال جدید خود را بپرسید.');
+    }
+
+    function showAiSystemNotice(msg) {
+      const box = document.getElementById('aiChatMessages');
+      const div = document.createElement('div');
+      div.className = 'text-center text-[11px] font-bold text-[#3984e3] bg-[#EDF4FC] dark:bg-slate-800 py-1.5 px-3 rounded-xl';
+      div.textContent = msg;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function formatAiMarkdown(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const bolded = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const lines = bolded.split('\n');
+      let html = '';
+      let inList = false;
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${trimmed.slice(2)}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (trimmed) html += `<p>${trimmed}</p>`;
+        }
+      });
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function appendChatBubble(role, contentHtml) {
+      const box = document.getElementById('aiChatMessages');
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `<div class="bg-[#3984e3] text-white rounded-2xl rounded-tl-sm px-4 py-2.5 text-xs sm:text-sm font-medium max-w-2xl shadow-xs leading-relaxed">${contentHtml}</div>`;
+      } else {
+        wrapper.className = 'flex items-start gap-2.5';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-[#3984e3] text-white flex items-center justify-center shrink-0 mt-0.5 font-black text-xs">ب</div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl rounded-tr-sm p-3.5 text-xs sm:text-sm text-[#253035] dark:text-slate-200 border border-[#E4EAEC] dark:border-slate-800 shadow-xs max-w-3xl ai-prose">${contentHtml}</div>
+        `;
+      }
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      return wrapper;
+    }
+
+    function buildFullContextForGemini() {
+      let totalDep = 0, totalWit = 0;
+      const byEntity = {};
+      const byType = {};
+
+      filteredTransactions.forEach(tx => {
+        totalDep += tx.deposit;
+        totalWit += tx.withdraw;
+        if (!byType[tx.type]) byType[tx.type] = { dep: 0, wit: 0, count: 0 };
+        byType[tx.type].dep += tx.deposit;
+        byType[tx.type].wit += tx.withdraw;
+        byType[tx.type].count++;
+
+        const eKey = tx.personKey || tx.entity;
+        if (!byEntity[eKey]) byEntity[eKey] = { name: tx.entity, dep: 0, wit: 0, count: 0 };
+        byEntity[eKey].dep += tx.deposit;
+        byEntity[eKey].wit += tx.withdraw;
+        byEntity[eKey].count++;
+      });
+
+      const unitName = currencyUnit === 'toman' ? 'تومان' : 'ریال';
+      const div = currencyUnit === 'toman' ? 10 : 1;
+
+      const entityLines = Object.values(byEntity)
+        .sort((a, b) => (b.dep + b.wit) - (a.dep + a.wit))
+        .map(st => `- ${st.name}: واریز=${Math.round(st.dep / div).toLocaleString()} ${unitName} | برداشت=${Math.round(st.wit / div).toLocaleString()} ${unitName} (${st.count} بار)`)
+        .join('\n');
+
+      const typeLines = Object.entries(byType)
+        .map(([tp, st]) => `- ${tp}: واریز=${Math.round(st.dep / div).toLocaleString()} | برداشت=${Math.round(st.wit / div).toLocaleString()} (${st.count} تراکنش)`)
+        .join('\n');
+
+      const byMonth = {};
+      filteredTransactions.forEach(tx => {
+        const ym = (tx.dateOnly || '').slice(0, 7) || 'نامشخص';
+        if (!byMonth[ym]) byMonth[ym] = { dep: 0, wit: 0, count: 0 };
+        byMonth[ym].dep += tx.deposit;
+        byMonth[ym].wit += tx.withdraw;
+        byMonth[ym].count++;
+      });
+      const monthLines = Object.entries(byMonth)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([ym, st]) => `- ماه ${ym}: واریز=${Math.round(st.dep / div).toLocaleString()} ${unitName} | برداشت=${Math.round(st.wit / div).toLocaleString()} ${unitName} (${st.count} تراکنش)`)
+        .join('\n');
+
+      const maxDetailedRows = 1500;
+      const detailedSlice = filteredTransactions.slice(0, maxDetailedRows);
+      const txCompactList = detailedSlice.map(tx =>
+        `${tx.date} | ${tx.type} | ${tx.entity} | +${Math.round(tx.deposit / div)} | -${Math.round(tx.withdraw / div)} | مانده:${Math.round(tx.balance / div)}`
+      ).join('\n');
+
+      return `تو دستیار هوشمند مالی بلوبانک (BluBank) هستی و به زبان فارسی روان، دقیق و دوستانه پاسخ می‌دهی.
+قانون بسیار مهم در نوشتن مبالغ: تمام اعدادی که در ادامه می‌بینی بر حسب «${unitName}» هستند. هر وقت مبلغی را در پاسخ خودت می‌نویسی، حتماً معادل حروفی آن را هم در پرانتز بنویس تا کاربر دچار خطای دید نشود. هرگز هزار تومان را به اشتباه میلیون تومان ننویس!
+
+اطلاعات صاحب حساب: ${currentMeta.owner} | شبا: ${currentMeta.sheba} | معدل کل صورت‌حساب: ${Math.round(currentMeta.avgBalance / div).toLocaleString()} ${unitName}.
+بازه زمانی انتخاب‌شده کاربر: از ${selectedStartDate} تا ${selectedEndDate} (شامل ${filteredTransactions.length} تراکنش).
+مجموع کل واریزی‌های بازه: ${Math.round(totalDep / div).toLocaleString()} ${unitName} (${formatShortWords(totalDep)})
+مجموع کل برداشت‌های بازه: ${Math.round(totalWit / div).toLocaleString()} ${unitName} (${formatShortWords(totalWit)})
+تراز خالص بازه: ${Math.round((totalDep - totalWit) / div).toLocaleString()} ${unitName}
+
+گردش مالی به تفکیک هر ماه در این بازه:
+${monthLines}
+
+خلاصه بر اساس نوع تراکنش:
+${typeLines}
+
+خلاصه تجمیعی به تفکیک تک‌تک افراد و طرف‌حساب‌ها در کل این بازه:
+${entityLines}
+
+فهرست ریز تراکنش‌ها (${detailedSlice.length} مورد از ${filteredTransactions.length} تراکنش - واحد: ${unitName}):
+${txCompactList}`;
+    }
+
+    function askSuggestedQuestion(q) {
+      document.getElementById('aiUserInput').value = q;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    function runAutoAiSummary() {
+      askSuggestedQuestion('لطفاً یک گزارش جامع، دقیق و تحلیلی از وضعیت مالی، مخارج، واریزها، مهم‌ترین طرف‌حساب‌ها و پیشنهاد مدیریت مالی من در کل این بازه زمانی ارائه بده.');
+    }
+
+    async function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiUserInput');
+      const question = input.value.trim();
+      if (!question) return;
+
+      if (!geminiApiKey) {
+        openAiSettingsModal();
+        return;
+      }
+
+      input.value = '';
+      appendChatBubble('user', question.replace(/</g, '&lt;'));
+
+      const loadingBubble = appendChatBubble('model', '<span class="text-[#3984e3] font-bold">در حال تحلیل تراکنش‌های کل بازه با Gemini...</span>');
+      const sendBtn = document.getElementById('aiSendBtn');
+      sendBtn.disabled = true;
+
+      try {
+        aiConversation.push({ role: 'user', parts: [{ text: question }] });
+
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: buildFullContextForGemini() }]
+          },
+          contents: aiConversation.slice(-12)
+        };
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'خطا در ارتباط با سرور جمنای. از روشن بودن فیلترشکن و صحت کلید API مطمئن شوید.');
+        }
+
+        const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'پاسخی دریافت نشد.';
+        aiConversation.push({ role: 'model', parts: [{ text: replyText }] });
+        loadingBubble.querySelector('.ai-prose').innerHTML = formatAiMarkdown(replyText);
+      } catch (err) {
+        aiConversation.pop();
+        loadingBubble.querySelector('.ai-prose').innerHTML = `<span class="text-rose-500 font-bold">خطا: ${err.message}</span>`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // ۱۳. مودال رسید تکی، تغییر واحد ارز و راه‌اندازی اولیه
+    // ==========================================
+    let currentModalTx = null;
+    function openTxModal(id) {
+      const tx = allTransactions.find(t => t.id === id);
+      if (!tx) return;
+      currentModalTx = tx;
+
+      const isDep = tx.deposit > 0;
+      document.getElementById('modalTitle').textContent = tx.type;
+      document.getElementById('modalDate').textContent = toPersianDigits(tx.date);
+      document.getElementById('modalAmountLabel').textContent = isDep ? 'مبلغ واریز به حساب' : 'مبلغ برداشت از حساب';
+
+      const amtEl = document.getElementById('modalAmount');
+      amtEl.textContent = (isDep ? '+' : '-') + formatMoney(isDep ? tx.deposit : tx.withdraw, true);
+      amtEl.className = `text-2xl sm:text-3xl font-black tracking-tight ${isDep ? 'text-[#00BD92]' : 'text-rose-500'}`;
+
+      document.getElementById('modalOwner').textContent = currentMeta.owner;
+      document.getElementById('modalEntity').textContent = tx.entity;
+      document.getElementById('modalDoc').textContent = toPersianDigits(tx.doc);
+      document.getElementById('modalBalance').textContent = formatMoney(tx.balance, true);
+      document.getElementById('modalDesc').textContent = tx.desc;
+      document.getElementById('copyBtnText').textContent = 'کپی رسید';
+
+      document.getElementById('txModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModalById(e, id) {
+      if (e.target.id === id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+    }
+
+    function copyModalText() {
+      if (!currentModalTx) return;
+      const isDep = currentModalTx.deposit > 0;
+      const amt = isDep ? currentModalTx.deposit : currentModalTx.withdraw;
+      const txt = `رسید تراکنش بلوبانک\nنوع: ${currentModalTx.type}\nمبلغ: ${isDep ? '+' : '-'}${formatMoney(amt, true)}\nتاریخ: ${currentModalTx.date}\nطرف حساب: ${currentModalTx.entity}\nشماره سند: ${currentModalTx.doc}\nمانده: ${formatMoney(currentModalTx.balance, true)}\nشرح: ${currentModalTx.desc}`;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const btnText = document.getElementById('copyBtnText');
+      if (btnText) {
+        btnText.textContent = 'کپی شد!';
+        setTimeout(() => { btnText.textContent = 'کپی رسید'; }, 2000);
+      }
+    }
+
+    function setCurrencyUnit(unit) {
+      currencyUnit = unit;
+      const tBtn = document.getElementById('unitTomanBtn');
+      const rBtn = document.getElementById('unitRialBtn');
+      if (unit === 'toman') {
+        tBtn.className = 'px-2 sm:px-3 py-1.5 rounded-lg transition-colors bg-[#3984e3] text-white';
+        rBtn.className = 'px-2 sm:px-3 py-1.5 rounded-lg transition-colors text-[#6E8295] dark:text-slate-400';
+      } else {
+        rBtn.className = 'px-2 sm:px-3 py-1.5 rounded-lg transition-colors bg-[#3984e3] text-white';
+        tBtn.className = 'px-2 sm:px-3 py-1.5 rounded-lg transition-colors text-[#6E8295] dark:text-slate-400';
+      }
+
+      document.querySelectorAll('.unit-label').forEach(el => {
+        el.textContent = unit === 'toman' ? 'تومان' : 'ریال';
+      });
+
+      document.getElementById('metaInitialBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.initialBalance, true);
+      document.getElementById('metaFinalBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.finalBalance, true);
+      document.getElementById('metaAvgBal').textContent = currentMeta.isEmpty ? '—' : formatMoney(currentMeta.avgBalance, true);
+
+      updateKPIs();
+      updateCharts();
+      updateTopEntities();
+      renderTable();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      updateCharts();
+    }
+
+    async function exportFilteredExcel() {
+      if (filteredTransactions.length === 0) return;
+      try {
+        const XLSXLib = await ensureXlsxLoaded();
+        const rows = filteredTransactions.map(tx => ({
+          'ردیف': tx.id,
+          'تاریخ و ساعت': tx.date,
+          'نوع تراکنش': tx.type,
+          'طرف حساب': tx.entity,
+          'شرح سند': tx.desc,
+          'شماره سند': tx.doc,
+          'واریز (ریال)': tx.deposit,
+          'برداشت (ریال)': tx.withdraw,
+          'مانده (ریال)': tx.balance
+        }));
+        const ws = XLSXLib.utils.json_to_sheet(rows);
+        const wb = XLSXLib.utils.book_new();
+        XLSXLib.utils.book_append_sheet(wb, ws, 'تراکنش‌های فیلترشده');
+        XLSXLib.writeFile(wb, `blubank_${selectedStartDate.replace(/\//g, '')}_${selectedEndDate.replace(/\//g, '')}.xlsx`);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshIcons();
+      updateApiStatusIndicator();
+      loadDataset([]);
+    });
+  </script>
+</body>
+</html>
