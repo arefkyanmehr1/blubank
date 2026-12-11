@@ -1,0 +1,62 @@
+name: Rebuild release with Gemini 3.5 Flash-Lite
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to rebuild'
+        required: true
+        type: choice
+        options:
+          - v1.4.0
+          - v1.5.0
+          - v1.6.0
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Restore stable signing key
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > debug.keystore
+
+      - name: Switch Gemini model
+        run: |
+          sed -i -E 's#models/[a-zA-Z0-9._-]+:generateContent#models/gemini-3.5-flash-lite:generateContent#' app/src/main/java/com/example/data/GeminiRestClient.kt
+          sed -i 's/"thinkingLevel", "low"/"thinkingLevel", "minimal"/' app/src/main/java/com/example/data/GeminiRestClient.kt
+          grep -n 'gemini-3.5-flash-lite' app/src/main/java/com/example/data/GeminiRestClient.kt
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
+
+      - name: Build APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Replace release asset
+        run: |
+          ASSET="blubank-${{ inputs.tag }}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$ASSET"
+          gh release upload "${{ inputs.tag }}" "$ASSET" --clobber -R "${{ github.repository }}"
