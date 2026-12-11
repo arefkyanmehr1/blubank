@@ -156,12 +156,12 @@ $txCompactList"""
                 put(
                     "generationConfig",
                     JSONObject().apply {
-                        put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))
+                        put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal"))
                     }
                 )
             }
 
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent"
+            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
             val requestBody = payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
             val request = Request.Builder()
                 .url(url)

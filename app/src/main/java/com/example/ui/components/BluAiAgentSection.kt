@@ -135,7 +135,7 @@ fun BluAiAgentFullPage(
                                     .padding(horizontal = 8.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = "Gemini 4 Hydrogen",
+                                    text = "Gemini 3.5 Flash-Lite",
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = BluMintDark
                                 )
@@ -292,7 +292,7 @@ fun BluAiAgentFullPage(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "در حال تحلیل تراکنش‌های کل بازه با Gemini 4 Hydrogen...",
+                                text = "در حال تحلیل تراکنش‌های کل بازه با Gemini 3.5 Flash-Lite...",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = BluPrimary
                             )
