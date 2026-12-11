@@ -42,7 +42,7 @@ enum class PieChartMode(val label: String) {
 
 @Immutable
 data class BluAccountMeta(
-    val owner: String = "حساب بلوبانک (منتظر فایل اکسل)",
+    val owner: String = "حساب بلوبانک",
     val branch: String = "—",
     val openDate: String = "—",
     val sheba: String = "—",

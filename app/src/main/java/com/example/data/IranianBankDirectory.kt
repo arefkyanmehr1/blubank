@@ -38,6 +38,7 @@ enum class IranianBankLogoShape {
 @Immutable
 data class IranianBankInfo(
     val code: String,
+    val svgName: String,
     val nameFa: String,
     val shortNameFa: String,
     val primaryColorHex: Long,
@@ -68,8 +69,64 @@ enum class BankAccountNumberType {
 
 object IranianBankDirectory {
 
+    const val BANK_LOGO_CDN_BASE_URL =
+        "https://cdn.jsdelivr.net/gh/zegond/logos-per-banks@master/SVG%20Assets/"
+
+    val SUPPORTED_SVG_BANK_NAMES: List<String> = listOf(
+        "Ayandeh",
+        "Blu",
+        "Caspian",
+        "Dey",
+        "EghtesadNovin",
+        "Gardeshgari",
+        "Ghavamin",
+        "Hekmat",
+        "IranZamin",
+        "Karafarin",
+        "Keshavarzi",
+        "Khavarmianeh",
+        "Kosar",
+        "Markazi",
+        "Maskan",
+        "MehrEghtesad",
+        "MehrIran",
+        "Melal",
+        "Mellat",
+        "Melli",
+        "Noor",
+        "Parsian",
+        "Pasargad",
+        "PostBank",
+        "Refah",
+        "Resalat",
+        "Saderat",
+        "Saman",
+        "SanatMadan",
+        "Sarmayeh",
+        "Sepah",
+        "Shahr",
+        "Sina",
+        "Tejarat",
+        "ToseeSaderat",
+        "ToseeTaavon"
+    )
+
+    private val supportedSvgNameLookup: Map<String, String> =
+        SUPPORTED_SVG_BANK_NAMES.associateBy { it.lowercase(Locale.US) }
+
+    fun resolveSvgFileName(bankName: String): String {
+        val cleaned = bankName.trim().removeSuffix(".svg")
+        return supportedSvgNameLookup[cleaned.lowercase(Locale.US)] ?: cleaned
+    }
+
+    fun getSvgLogoUrl(bankName: String): String {
+        val canonical = resolveSvgFileName(bankName)
+        return "$BANK_LOGO_CDN_BASE_URL$canonical.svg"
+    }
+
     val BLU_BANK = IranianBankInfo(
         code = "BLU",
+        svgName = "Blu",
         nameFa = "بلوبانک (سامان)",
         shortNameFa = "بلوبانک",
         primaryColorHex = 0xFF3984E3,
@@ -79,6 +136,7 @@ object IranianBankDirectory {
 
     val SAMAN = IranianBankInfo(
         code = "SAMAN",
+        svgName = "Saman",
         nameFa = "بانک سامان",
         shortNameFa = "سامان",
         primaryColorHex = 0xFF0072BC,
@@ -88,6 +146,7 @@ object IranianBankDirectory {
 
     val MELLI = IranianBankInfo(
         code = "MELLI",
+        svgName = "Melli",
         nameFa = "بانک ملی ایران",
         shortNameFa = "ملی",
         primaryColorHex = 0xFFD97706,
@@ -97,6 +156,7 @@ object IranianBankDirectory {
 
     val MELLAT = IranianBankInfo(
         code = "MELLAT",
+        svgName = "Mellat",
         nameFa = "بانک ملت",
         shortNameFa = "ملت",
         primaryColorHex = 0xFFDC2626,
@@ -106,6 +166,7 @@ object IranianBankDirectory {
 
     val SADERAT = IranianBankInfo(
         code = "SADERAT",
+        svgName = "Saderat",
         nameFa = "بانک صادرات ایران",
         shortNameFa = "صادرات",
         primaryColorHex = 0xFF1D4ED8,
@@ -115,6 +176,7 @@ object IranianBankDirectory {
 
     val TEJARAT = IranianBankInfo(
         code = "TEJARAT",
+        svgName = "Tejarat",
         nameFa = "بانک تجارت",
         shortNameFa = "تجارت",
         primaryColorHex = 0xFF2563EB,
@@ -124,6 +186,7 @@ object IranianBankDirectory {
 
     val SEPAH = IranianBankInfo(
         code = "SEPAH",
+        svgName = "Sepah",
         nameFa = "بانک سپه",
         shortNameFa = "سپه",
         primaryColorHex = 0xFFEA580C,
@@ -133,6 +196,7 @@ object IranianBankDirectory {
 
     val MASKAN = IranianBankInfo(
         code = "MASKAN",
+        svgName = "Maskan",
         nameFa = "بانک مسکن",
         shortNameFa = "مسکن",
         primaryColorHex = 0xFFEA580C,
@@ -142,6 +206,7 @@ object IranianBankDirectory {
 
     val KESHAVARZI = IranianBankInfo(
         code = "KESHAVARZI",
+        svgName = "Keshavarzi",
         nameFa = "بانک کشاورزی",
         shortNameFa = "کشاورزی",
         primaryColorHex = 0xFF15803D,
@@ -151,6 +216,7 @@ object IranianBankDirectory {
 
     val PASARGAD = IranianBankInfo(
         code = "PASARGAD",
+        svgName = "Pasargad",
         nameFa = "بانک پاسارگاد",
         shortNameFa = "پاسارگاد",
         primaryColorHex = 0xFFB45309,
@@ -160,6 +226,7 @@ object IranianBankDirectory {
 
     val PARSIAN = IranianBankInfo(
         code = "PARSIAN",
+        svgName = "Parsian",
         nameFa = "بانک پارسیان",
         shortNameFa = "پارسیان",
         primaryColorHex = 0xFFB91C1C,
@@ -169,6 +236,7 @@ object IranianBankDirectory {
 
     val EGHTESAD_NOVIN = IranianBankInfo(
         code = "ENBANK",
+        svgName = "EghtesadNovin",
         nameFa = "بانک اقتصاد نوین",
         shortNameFa = "اقتصاد نوین",
         primaryColorHex = 0xFF6D28D9,
@@ -178,6 +246,7 @@ object IranianBankDirectory {
 
     val AYANDEH = IranianBankInfo(
         code = "AYANDEH",
+        svgName = "Ayandeh",
         nameFa = "بانک آینده",
         shortNameFa = "آینده",
         primaryColorHex = 0xFF92400E,
@@ -187,6 +256,7 @@ object IranianBankDirectory {
 
     val SHAHR = IranianBankInfo(
         code = "SHAHR",
+        svgName = "Shahr",
         nameFa = "بانک شهر",
         shortNameFa = "شهر",
         primaryColorHex = 0xFFE11D48,
@@ -196,6 +266,7 @@ object IranianBankDirectory {
 
     val SINA = IranianBankInfo(
         code = "SINA",
+        svgName = "Sina",
         nameFa = "بانک سینا",
         shortNameFa = "سینا",
         primaryColorHex = 0xFF1E40AF,
@@ -205,6 +276,7 @@ object IranianBankDirectory {
 
     val KARAFARIN = IranianBankInfo(
         code = "KARAFARIN",
+        svgName = "Karafarin",
         nameFa = "بانک کارآفرین",
         shortNameFa = "کارآفرین",
         primaryColorHex = 0xFF047857,
@@ -214,15 +286,17 @@ object IranianBankDirectory {
 
     val GARDESHGARI = IranianBankInfo(
         code = "GARDESHGARI",
+        svgName = "Gardeshgari",
         nameFa = "بانک گردشگری",
         shortNameFa = "گردشگری",
-        primaryColorHex = 0xFFbe123c,
+        primaryColorHex = 0xFFBE123C,
         secondaryColorHex = 0xFF475569,
         logoShape = IranianBankLogoShape.GARDESHGARI
     )
 
     val RESALAT = IranianBankInfo(
         code = "RESALAT",
+        svgName = "Resalat",
         nameFa = "بانک قرض‌الحسنه رسالت",
         shortNameFa = "رسالت",
         primaryColorHex = 0xFF0284C7,
@@ -232,6 +306,7 @@ object IranianBankDirectory {
 
     val REFAH = IranianBankInfo(
         code = "REFAH",
+        svgName = "Refah",
         nameFa = "بانک رفاه کارگران",
         shortNameFa = "رفاه",
         primaryColorHex = 0xFF1D4ED8,
@@ -241,6 +316,7 @@ object IranianBankDirectory {
 
     val POST_BANK = IranianBankInfo(
         code = "POST",
+        svgName = "PostBank",
         nameFa = "پست بانک ایران",
         shortNameFa = "پست بانک",
         primaryColorHex = 0xFF15803D,
@@ -250,6 +326,7 @@ object IranianBankDirectory {
 
     val KHAVARMIANEH = IranianBankInfo(
         code = "MIDDLE_EAST",
+        svgName = "Khavarmianeh",
         nameFa = "بانک خاورمیانه",
         shortNameFa = "خاورمیانه",
         primaryColorHex = 0xFFB45309,
@@ -259,6 +336,7 @@ object IranianBankDirectory {
 
     val SARMAYEH = IranianBankInfo(
         code = "SARMAYEH",
+        svgName = "Sarmayeh",
         nameFa = "بانک سرمایه",
         shortNameFa = "سرمایه",
         primaryColorHex = 0xFF334155,
@@ -268,6 +346,7 @@ object IranianBankDirectory {
 
     val DEY = IranianBankInfo(
         code = "DEY",
+        svgName = "Dey",
         nameFa = "بانک دی",
         shortNameFa = "دی",
         primaryColorHex = 0xFF0891B2,
@@ -277,6 +356,7 @@ object IranianBankDirectory {
 
     val IRANZAMIN = IranianBankInfo(
         code = "IRANZAMIN",
+        svgName = "IranZamin",
         nameFa = "بانک ایران زمین",
         shortNameFa = "ایران زمین",
         primaryColorHex = 0xFF0D9488,
@@ -286,6 +366,7 @@ object IranianBankDirectory {
 
     val MEHR_IRAN = IranianBankInfo(
         code = "MEHR_IRAN",
+        svgName = "MehrIran",
         nameFa = "بانک قرض‌الحسنه مهر ایران",
         shortNameFa = "مهر ایران",
         primaryColorHex = 0xFF16A34A,
@@ -295,6 +376,7 @@ object IranianBankDirectory {
 
     val TOSEE_TAAVON = IranianBankInfo(
         code = "TOSEE_TAAVON",
+        svgName = "ToseeTaavon",
         nameFa = "بانک توسعه تعاون",
         shortNameFa = "توسعه تعاون",
         primaryColorHex = 0xFF0369A1,
@@ -304,6 +386,7 @@ object IranianBankDirectory {
 
     val SANAT_MADAN = IranianBankInfo(
         code = "SANAT_MADAN",
+        svgName = "SanatMadan",
         nameFa = "بانک صنعت و معدن",
         shortNameFa = "صنعت و معدن",
         primaryColorHex = 0xFF1E3A8A,
@@ -313,6 +396,7 @@ object IranianBankDirectory {
 
     val CENTRAL_BANK = IranianBankInfo(
         code = "CBI",
+        svgName = "Markazi",
         nameFa = "بانک مرکزی ج.ا.ا",
         shortNameFa = "بانک مرکزی",
         primaryColorHex = 0xFF1E3A8A,
@@ -322,6 +406,7 @@ object IranianBankDirectory {
 
     val MELAL = IranianBankInfo(
         code = "MELAL",
+        svgName = "Melal",
         nameFa = "موسسه اعتباری ملل",
         shortNameFa = "ملل",
         primaryColorHex = 0xFF1E40AF,
@@ -331,6 +416,7 @@ object IranianBankDirectory {
 
     val NOOR = IranianBankInfo(
         code = "NOOR",
+        svgName = "Noor",
         nameFa = "موسسه اعتباری نور",
         shortNameFa = "نور",
         primaryColorHex = 0xFF0284C7,
@@ -340,12 +426,109 @@ object IranianBankDirectory {
 
     val TOSEE_SADERAT = IranianBankInfo(
         code = "EDBI",
+        svgName = "ToseeSaderat",
         nameFa = "بانک توسعه صادرات",
         shortNameFa = "توسعه صادرات",
         primaryColorHex = 0xFF047857,
         secondaryColorHex = 0xFF065F46,
         logoShape = IranianBankLogoShape.GENERIC
     )
+
+    val CASPIAN = IranianBankInfo(
+        code = "CASPIAN",
+        svgName = "Caspian",
+        nameFa = "موسسه اعتباری کاسپین",
+        shortNameFa = "کاسپین",
+        primaryColorHex = 0xFFF59E0B,
+        secondaryColorHex = 0xFF334155,
+        logoShape = IranianBankLogoShape.GENERIC
+    )
+
+    val GHAVAMIN = IranianBankInfo(
+        code = "GHAVAMIN",
+        svgName = "Ghavamin",
+        nameFa = "بانک قوامین (سپه)",
+        shortNameFa = "قوامین",
+        primaryColorHex = 0xFF15803D,
+        secondaryColorHex = 0xFF0F766E,
+        logoShape = IranianBankLogoShape.SEPAH
+    )
+
+    val HEKMAT = IranianBankInfo(
+        code = "HEKMAT",
+        svgName = "Hekmat",
+        nameFa = "بانک حکمت ایرانیان (سپه)",
+        shortNameFa = "حکمت",
+        primaryColorHex = 0xFF1D4ED8,
+        secondaryColorHex = 0xFF1E3A8A,
+        logoShape = IranianBankLogoShape.SEPAH
+    )
+
+    val KOSAR = IranianBankInfo(
+        code = "KOSAR",
+        svgName = "Kosar",
+        nameFa = "موسسه کوثر (سپه)",
+        shortNameFa = "کوثر",
+        primaryColorHex = 0xFF047857,
+        secondaryColorHex = 0xFFD97706,
+        logoShape = IranianBankLogoShape.SEPAH
+    )
+
+    val MEHR_EGHTESAD = IranianBankInfo(
+        code = "MEHR_EGHTESAD",
+        svgName = "MehrEghtesad",
+        nameFa = "بانک مهر اقتصاد (سپه)",
+        shortNameFa = "مهر اقتصاد",
+        primaryColorHex = 0xFF16A34A,
+        secondaryColorHex = 0xFF15803D,
+        logoShape = IranianBankLogoShape.SEPAH
+    )
+
+    val ALL_BANKS: List<IranianBankInfo> = listOf(
+        AYANDEH,
+        BLU_BANK,
+        CASPIAN,
+        DEY,
+        EGHTESAD_NOVIN,
+        GARDESHGARI,
+        GHAVAMIN,
+        HEKMAT,
+        IRANZAMIN,
+        KARAFARIN,
+        KESHAVARZI,
+        KHAVARMIANEH,
+        KOSAR,
+        CENTRAL_BANK,
+        MASKAN,
+        MEHR_EGHTESAD,
+        MEHR_IRAN,
+        MELAL,
+        MELLAT,
+        MELLI,
+        NOOR,
+        PARSIAN,
+        PASARGAD,
+        POST_BANK,
+        REFAH,
+        RESALAT,
+        SADERAT,
+        SAMAN,
+        SANAT_MADAN,
+        SARMAYEH,
+        SEPAH,
+        SHAHR,
+        SINA,
+        TEJARAT,
+        TOSEE_SADERAT,
+        TOSEE_TAAVON
+    )
+
+    private val bankBySvgNameMap: Map<String, IranianBankInfo> =
+        ALL_BANKS.associateBy { it.svgName.lowercase(Locale.US) }
+
+    fun findBySvgName(bankName: String): IranianBankInfo? {
+        return bankBySvgNameMap[bankName.trim().removeSuffix(".svg").lowercase(Locale.US)]
+    }
 
     // 1. 6-Digit Card BIN Prefixes (پریفیکس ۶ رقمی شماره کارت شبکه شتاب)
     private val cardBinToBankMap: Map<String, IranianBankInfo> = mapOf(
@@ -365,13 +548,13 @@ object IranianBankDirectory {
         // بانک تجارت
         "627353" to TEJARAT,
         "585983" to TEJARAT,
-        // بانک سپه (شامل بانک‌های ادغامی انصار، قوامین، حکمت، مهر اقتصاد، کوثر)
+        // بانک سپه و بانک‌های ادغامی با لوگوی اختصاصی خود
         "589210" to SEPAH,
         "627381" to SEPAH, // انصار سابق
-        "639599" to SEPAH, // قوامین سابق
-        "636949" to SEPAH, // حکمت سابق
-        "639370" to SEPAH, // مهر اقتصاد سابق
-        "505801" to SEPAH, // کوثر سابق
+        "639599" to GHAVAMIN, // قوامین سابق
+        "636949" to HEKMAT, // حکمت سابق
+        "639370" to MEHR_EGHTESAD, // مهر اقتصاد سابق
+        "505801" to KOSAR, // کوثر سابق
         // بانک مسکن
         "628023" to MASKAN,
         // بانک کشاورزی
@@ -426,6 +609,8 @@ object IranianBankDirectory {
         "606256" to MELAL,
         // موسسه نور
         "507677" to NOOR,
+        // موسسه کاسپین
+        "505809" to CASPIAN,
         // بانک مرکزی
         "636795" to CENTRAL_BANK
     )
@@ -445,6 +630,8 @@ object IranianBankDirectory {
         "020" to TOSEE_SADERAT,
         "021" to POST_BANK,
         "022" to TOSEE_TAAVON,
+        "051" to TOSEE_SADERAT,
+        "052" to GHAVAMIN,
         "053" to KARAFARIN,
         "054" to PARSIAN,
         "055" to EGHTESAD_NOVIN,
@@ -457,15 +644,16 @@ object IranianBankDirectory {
         "062" to AYANDEH,
         "063" to SEPAH, // انصار سابق
         "064" to GARDESHGARI,
-        "065" to SEPAH, // حکمت سابق
+        "065" to HEKMAT, // حکمت سابق
         "066" to DEY,
         "069" to IRANZAMIN,
         "070" to RESALAT,
-        "073" to SEPAH, // کوثر سابق
+        "073" to KOSAR, // کوثر سابق
         "075" to MELAL,
         "078" to KHAVARMIANEH,
-        "079" to SEPAH, // مهر اقتصاد سابق
-        "080" to NOOR
+        "079" to MEHR_EGHTESAD, // مهر اقتصاد سابق
+        "080" to NOOR,
+        "095" to IRANZAMIN
     )
 
     /**
@@ -482,7 +670,7 @@ object IranianBankDirectory {
 
     /**
      * Detects the Iranian bank from a 26-character Iranian Sheba/IBAN (IR + 2 check digits + 3 bank code digits + ...).
-     * Also recognizes BluBank's Saman branch codes (0560611 / 05600845) inside Saman IBANs.
+     * Also recognizes BluBank's Saman branch codes (0560611) inside Saman IBANs.
      */
     fun detectFromSheba(sheba: String): IranianBankInfo? {
         val clean = PersianTextUtils.toEnglishDigits(sheba)
@@ -504,7 +692,6 @@ object IranianBankDirectory {
      */
     fun detectFromDepositOrContext(depositNumber: String, rawDesc: String): IranianBankInfo? {
         val normDesc = PersianTextUtils.normalizePersianText(rawDesc, removeZwnj = false)
-        // Check explicit bank names in description if any
         when {
             normDesc.contains("بلوبانک") || normDesc.contains("بلو بانک") -> return BLU_BANK
             normDesc.contains("بانک سامان") -> return SAMAN
@@ -518,10 +705,30 @@ object IranianBankDirectory {
             normDesc.contains("بانک مسکن") -> return MASKAN
             normDesc.contains("بانک کشاورزی") -> return KESHAVARZI
             normDesc.contains("بانک رسالت") -> return RESALAT
+            normDesc.contains("مهر اقتصاد") -> return MEHR_EGHTESAD
             normDesc.contains("بانک مهر") -> return MEHR_IRAN
             normDesc.contains("بانک آینده") -> return AYANDEH
             normDesc.contains("بانک شهر") -> return SHAHR
             normDesc.contains("بانک رفاه") -> return REFAH
+            normDesc.contains("اقتصاد نوین") -> return EGHTESAD_NOVIN
+            normDesc.contains("بانک دی") -> return DEY
+            normDesc.contains("ایران زمین") -> return IRANZAMIN
+            normDesc.contains("کارآفرین") -> return KARAFARIN
+            normDesc.contains("گردشگری") -> return GARDESHGARI
+            normDesc.contains("خاورمیانه") -> return KHAVARMIANEH
+            normDesc.contains("پست بانک") -> return POST_BANK
+            normDesc.contains("صنعت و معدن") -> return SANAT_MADAN
+            normDesc.contains("توسعه تعاون") -> return TOSEE_TAAVON
+            normDesc.contains("توسعه صادرات") -> return TOSEE_SADERAT
+            normDesc.contains("بانک سرمایه") -> return SARMAYEH
+            normDesc.contains("بانک سینا") -> return SINA
+            normDesc.contains("بانک مرکزی") -> return CENTRAL_BANK
+            normDesc.contains("کاسپین") -> return CASPIAN
+            normDesc.contains("قوامین") -> return GHAVAMIN
+            normDesc.contains("حکمت") -> return HEKMAT
+            normDesc.contains("کوثر") -> return KOSAR
+            normDesc.contains("ملل") -> return MELAL
+            normDesc.contains("نور") -> return NOOR
         }
         if (depositNumber.isNotEmpty()) {
             return BLU_BANK
@@ -535,10 +742,9 @@ object IranianBankDirectory {
     }
 
     fun formatShebaLtr(sheba: String): String {
-        val clean = PersianTextUtils.toEnglishDigits(sheba)
+        return PersianTextUtils.toEnglishDigits(sheba)
             .uppercase(Locale.US)
             .replace(Regex("[^A-Z0-9]"), "")
-        return clean
     }
 
     /**
@@ -571,7 +777,6 @@ object IranianBankDirectory {
         Regex("\\b(\\d{16})\\b").findAll(descWithoutSheba).forEach { match ->
             val card16 = match.groupValues[1]
             val bank = detectFromCardNumber(card16)
-            // Accept if it matches a known Iranian bank BIN or is preceded by کارت / شماره
             if (bank != null || desc.contains("کارت")) {
                 if (seenRaw.add(card16)) {
                     result.add(

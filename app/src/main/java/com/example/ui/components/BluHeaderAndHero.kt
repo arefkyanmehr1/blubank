@@ -28,20 +28,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.BluAccountMeta
 import com.example.data.CurrencyUnit
+import com.example.data.IranianBankDirectory
 import com.example.data.PersianTextUtils
 import com.example.ui.theme.*
 
@@ -55,6 +57,7 @@ fun BluTopBar(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     hasLoadedFile: Boolean,
+    totalTxCount: Int = 0,
     hasValidApiKey: Boolean,
     onPickExcelFile: () -> Unit,
     onClearFile: () -> Unit,
@@ -73,54 +76,84 @@ fun BluTopBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
-                    .padding(horizontal = 14.dp),
+                    .heightIn(min = 60.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Brand Logo + Active Screen Title + Subtle Status Dot
+                // Brand SVG Logo + Vertical Column (Title + Status)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     BluLogoBox(size = 34.dp)
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
                             text = currentTabTitle,
-                            style = MaterialTheme.typography.titleMedium.copy(
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = 13.5.sp,
+                                lineHeight = 18.sp,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.onSurface
                             ),
                             maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
-                        if (hasLoadedFile) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .size(7.dp)
+                                    .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(BluMint)
+                                    .background(if (hasLoadedFile) BluMint else BluAmber)
+                            )
+                            Text(
+                                text = if (hasLoadedFile) {
+                                    "${PersianTextUtils.toPersianDigits(totalTxCount)} تراکنش فعال"
+                                } else {
+                                    "منتظر فایل اکسل"
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    lineHeight = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                 }
 
-                // Minimal Right Action Cluster: [Toman/Rial Single-Tap Pill] + [AI Key Status] + [Menu]
+                Spacer(modifier = Modifier.width(10.dp))
+
+                // Right Action Cluster with standard gap-2 (8.dp) spacing between Toman, AI pill, and 3-dots menu
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val isToman = currencyUnit == CurrencyUnit.TOMAN
                     Surface(
                         shape = RoundedCornerShape(11.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.80f),
                         modifier = Modifier
                             .height(34.dp)
+                            .border(
+                                0.8.dp,
+                                BluPrimary.copy(alpha = 0.22f),
+                                RoundedCornerShape(11.dp)
+                            )
+                            .clip(RoundedCornerShape(11.dp))
                             .clickable {
                                 onCurrencyUnitChange(
                                     if (isToman) CurrencyUnit.RIAL else CurrencyUnit.TOMAN
@@ -128,65 +161,92 @@ fun BluTopBar(
                             }
                             .testTag("unit_toman_btn")
                     ) {
-                        Row(
+                        Box(
                             modifier = Modifier.padding(horizontal = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = currencyUnit.label,
                                 style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = BluPrimary
-                                )
+                                ),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
 
-                    // Gemini API Key Button with Status Dot
-                    Box(modifier = Modifier.size(34.dp)) {
-                        IconButton(
-                            onClick = onOpenApiSettings,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                                .testTag("header_api_settings_btn")
+                    // AI Pill with clean internal spacing and inline status dot (zero overlap with neighbors)
+                    Surface(
+                        shape = RoundedCornerShape(11.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                        modifier = Modifier
+                            .height(34.dp)
+                            .border(
+                                0.8.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.8f),
+                                RoundedCornerShape(11.dp)
+                            )
+                            .clip(RoundedCornerShape(11.dp))
+                            .clickable(onClick = onOpenApiSettings)
+                            .testTag("header_api_settings_btn")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = "تنظیمات API جمنای",
+                                contentDescription = "تنظیمات هوش مصنوعی",
                                 tint = BluPrimary,
-                                modifier = Modifier.size(17.dp)
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "هوش مصنوعی",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (hasValidApiKey) BluMint else BluAmber)
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .align(Alignment.TopEnd)
-                                .offset(x = (-1).dp, y = 1.dp)
-                                .clip(CircleShape)
-                                .background(if (hasValidApiKey) BluMint else BluAmber)
-                                .border(1.2.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                        )
                     }
 
-                    // Clean Dropdown Overflow Menu for Secondary Actions
+                    // Clean 3-dot Overflow Menu Button
                     Box {
-                        IconButton(
-                            onClick = { menuExpanded = true },
+                        Surface(
+                            shape = RoundedCornerShape(11.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
                             modifier = Modifier
                                 .size(34.dp)
+                                .border(
+                                    0.8.dp,
+                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.8f),
+                                    RoundedCornerShape(11.dp)
+                                )
                                 .clip(RoundedCornerShape(11.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                .clickable { menuExpanded = true }
                                 .testTag("header_more_menu_btn")
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = "منوی ابزارها",
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = "منوی ابزارها",
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
 
                         DropdownMenu(
@@ -295,53 +355,18 @@ fun BluTopBar(
 }
 
 @Composable
-fun BluLogoBox(size: androidx.compose.ui.unit.Dp = 36.dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.34f))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(BluPrimary, BluDark)
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(size * 0.58f)) {
-            val w = this.size.width
-            val h = this.size.height
-            val path = Path().apply {
-                moveTo(w * 0.34f, h * 0.22f)
-                lineTo(w * 0.34f, h * 0.62f)
-                cubicTo(
-                    w * 0.34f, h * 0.75f,
-                    w * 0.44f, h * 0.82f,
-                    w * 0.56f, h * 0.82f
-                )
-                cubicTo(
-                    w * 0.68f, h * 0.82f,
-                    w * 0.76f, h * 0.72f,
-                    w * 0.76f, h * 0.60f
-                )
-                cubicTo(
-                    w * 0.76f, h * 0.48f,
-                    w * 0.68f, h * 0.42f,
-                    w * 0.54f, h * 0.42f
-                )
-                lineTo(w * 0.34f, h * 0.42f)
-            }
-            drawPath(
-                path = path,
-                color = Color.White,
-                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
-            )
-            drawCircle(
-                color = BluMint,
-                radius = 2.2.dp.toPx(),
-                center = Offset(w * 0.74f, h * 0.26f)
-            )
-        }
-    }
+fun BluLogoBox(size: Dp = 36.dp) {
+    BankLogo(
+        bankName = "Blu",
+        size = size,
+        showContainer = true,
+        containerColor = Color.White,
+        borderColor = BluPrimary.copy(alpha = 0.24f),
+        cornerRadius = size * 0.32f,
+        iconPadding = size * 0.14f,
+        contentDescription = "لوگوی بلوبانک",
+        fallbackBankInfo = IranianBankDirectory.BLU_BANK
+    )
 }
 
 @Composable
@@ -387,64 +412,86 @@ fun BluAccountHeroCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
-                        .border(1.dp, Color.White.copy(alpha = 0.32f), RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = meta.avatarInitials,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
+                if (meta.isEmpty) {
+                    BankLogo(
+                        bankName = "Blu",
+                        size = 46.dp,
+                        showContainer = true,
+                        containerColor = Color.White.copy(alpha = 0.95f),
+                        borderColor = Color.White.copy(alpha = 0.45f),
+                        cornerRadius = 15.dp,
+                        iconPadding = 7.dp,
+                        contentDescription = "بلوبانک",
+                        fallbackBankInfo = IranianBankDirectory.BLU_BANK
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(Color.White.copy(alpha = 0.20f))
+                            .border(1.dp, Color.White.copy(alpha = 0.32f), RoundedCornerShape(15.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = meta.avatarInitials,
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White
+                            )
+                        )
+                    }
                 }
 
+                // Vertical Column (flex-col): Account Title + Status Badge + Branch Info
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
                         text = meta.owner,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 14.5.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color.White
-                        )
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.20f))
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                            .background(Color.White.copy(alpha = 0.18f))
+                            .padding(horizontal = 9.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(6.5.dp)
                                 .clip(CircleShape)
                                 .background(if (meta.isEmpty) Color(0xFFFCD34D) else BluMint)
                         )
                         Text(
                             text = if (meta.isEmpty) {
-                                "بدون فایل بارگذاری‌شده"
+                                "منتظر فایل اکسل"
                             } else {
                                 "${meta.fileName} (${PersianTextUtils.toPersianDigits(totalTxCount)} تراکنش)"
                             },
                             style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                lineHeight = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             ),
@@ -455,12 +502,17 @@ fun BluAccountHeroCard(
 
                     Text(
                         text = if (meta.isEmpty) {
-                            "لطفاً فایل .xlsx خروجی صورت‌حساب بلو را بارگذاری کنید"
+                            "فایل .xlsx خروجی صورت‌حساب بلو را بارگذاری کنید"
                         } else {
                             "شعبه: ${meta.branch} • افتتاح: ${PersianTextUtils.toPersianDigits(meta.openDate)}"
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFDBEAFE)
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 10.5.sp,
+                            lineHeight = 15.sp
+                        ),
+                        color = Color(0xFFDBEAFE),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -469,43 +521,56 @@ fun BluAccountHeroCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(15.dp))
                     .background(Color.White.copy(alpha = 0.14f))
-                    .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(16.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
                     .clickable(enabled = !meta.isEmpty && meta.sheba != "—") {
                         clipboard.setText(AnnotatedString(meta.sheba))
                     }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 13.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
                         text = "شماره شبا (IBAN)",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
                         color = Color(0xFFDBEAFE)
                     )
-                    Text(
-                        text = meta.sheba,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            letterSpacing = 0.8.sp
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(
+                            text = meta.sheba,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                letterSpacing = 0.5.sp
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                    )
+                    }
                 }
                 if (!meta.isEmpty && meta.sheba != "—") {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = "کپی شبا",
                         tint = Color.White.copy(alpha = 0.85f),
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(16.dp)
                     )
                 }
             }
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -556,20 +621,28 @@ private fun HeroStatMiniCard(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(15.dp))
             .background(Color.White.copy(alpha = 0.13f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
-            .padding(11.dp),
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(15.dp))
+            .padding(horizontal = 11.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFFDBEAFE)
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.5.sp,
+                lineHeight = 13.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            color = Color(0xFFDBEAFE),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelLarge.copy(
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 11.5.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = valueColor
             ),
@@ -667,6 +740,7 @@ fun BluExcelDropZoneCard(
             ) {
                 Button(
                     onClick = onPickExcelFile,
+                    enabled = !isLoading,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BluPrimary,
@@ -690,6 +764,7 @@ fun BluExcelDropZoneCard(
                 if (meta.isEmpty) {
                     OutlinedButton(
                         onClick = onLoadSampleDataset,
+                        enabled = !isLoading,
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
                         modifier = Modifier.testTag("load_sample_excel_btn")
@@ -710,6 +785,7 @@ fun BluExcelDropZoneCard(
                 } else {
                     Button(
                         onClick = onClearFile,
+                        enabled = !isLoading,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = BluRose.copy(alpha = 0.12f),

@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.*
@@ -250,6 +253,7 @@ fun BluTransactionsListHeaderCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BluTransactionItemRow(
     tx: EnrichedTransaction,
@@ -328,9 +332,9 @@ fun BluTransactionItemRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             BluTransactionTypeBadge(tx.type)
                             tx.primaryBankInfo?.let { bank ->
@@ -341,7 +345,8 @@ fun BluTransactionItemRow(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
                         }
                     }
@@ -515,6 +520,7 @@ fun BluApiKeySettingsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -743,37 +749,43 @@ fun BluSingleReceiptDialog(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
+                        BankLogo(
+                            bankName = "Blu",
+                            size = 38.dp,
+                            showContainer = true,
+                            containerColor = Color.White.copy(alpha = 0.95f),
+                            borderColor = Color.White.copy(alpha = 0.4f),
+                            cornerRadius = 12.dp,
+                            iconPadding = 6.dp,
+                            contentDescription = "بلوبانک",
+                            fallbackBankInfo = IranianBankDirectory.BLU_BANK
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "ب",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White
-                                )
-                            )
-                        }
-                        Column {
-                            Text(
                                 text = tx.type,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Black,
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = Color.White
-                                )
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = PersianTextUtils.toPersianDigits(tx.date),
                                 style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
                                     fontFamily = FontFamily.Monospace,
                                     color = Color(0xFFDBEAFE)
-                                )
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -794,10 +806,11 @@ fun BluSingleReceiptDialog(
                     }
                 }
 
-                // Body
+                // Body (scrollable on small screens so actions never clip)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
@@ -1279,27 +1292,27 @@ fun BluBatchReceiptsDialog(
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.weight(1f)
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(24.dp)
-                                                .clip(RoundedCornerShape(7.dp))
-                                                .background(BluPrimary),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = "ب",
-                                                style = MaterialTheme.typography.labelMedium.copy(
-                                                    fontWeight = FontWeight.Black,
-                                                    color = Color.White
-                                                )
-                                            )
-                                        }
+                                        BankLogo(
+                                            bankName = "Blu",
+                                            size = 24.dp,
+                                            showContainer = true,
+                                            containerColor = Color.White,
+                                            borderColor = BluPrimary.copy(alpha = 0.25f),
+                                            cornerRadius = 7.dp,
+                                            iconPadding = 3.dp,
+                                            contentDescription = "بلوبانک",
+                                            fallbackBankInfo = IranianBankDirectory.BLU_BANK
+                                        )
                                         Text(
                                             text = tx.type,
-                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
                                         )
                                         tx.primaryBankInfo?.let { bank ->
                                             IranianBankMiniBadge(bankInfo = bank)

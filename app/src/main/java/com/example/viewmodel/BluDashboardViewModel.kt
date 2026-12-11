@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.compose.runtime.Immutable
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,6 +15,7 @@ import com.example.data.*
 import com.example.ui.theme.BluFontChoice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,14 +30,15 @@ import kotlin.math.roundToLong
 
 private val Context.bluDataStore by preferencesDataStore(name = "blubank_agent_prefs")
 
-enum class BluAppTab(val label: String) {
-    HOME("پیشخوان"),
-    TRANSACTIONS("تراکنش‌ها"),
-    ANALYTICS("تحلیل و نمودار"),
-    AI_AGENT("بلو ایجنت"),
-    PEOPLE_SETTINGS("افراد و تنظیمات")
+enum class BluAppTab(val label: String, val navLabel: String) {
+    HOME("حساب بلوبانک", "پیشخوان"),
+    TRANSACTIONS("تراکنش‌ها", "تراکنش‌ها"),
+    ANALYTICS("تحلیل و نمودار", "تحلیل"),
+    AI_AGENT("بلو ایجنت", "بلو ایجنت"),
+    PEOPLE_SETTINGS("افراد و تنظیمات", "افراد")
 }
 
+@Immutable
 data class BluUiState(
     val currentTab: BluAppTab = BluAppTab.HOME,
     val isDarkTheme: Boolean = false,
@@ -115,15 +118,19 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     private val currencyUnitPref = stringPreferencesKey("blubank_currency_unit")
     private val fontChoicePref = stringPreferencesKey("blubank_font_choice")
 
-    private val _uiState = MutableStateFlow(BluUiState())
+    private val _uiState = MutableStateFlow(
+        BluUiState(isFileLoading = BluStatementLocalStore.hasSavedStatement(application))
+    )
     val uiState: StateFlow<BluUiState> = _uiState.asStateFlow()
 
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null
+    private var statementJob: Job? = null
 
     init {
+        val appContext = getApplication<Application>()
         viewModelScope.launch {
-            val prefs = getApplication<Application>().bluDataStore.data.first()
+            val prefs = appContext.bluDataStore.data.first()
             val savedKey = prefs[apiKeyPref].orEmpty()
             val savedDark = prefs[darkThemePref] ?: false
             val savedUnit = if (prefs[currencyUnitPref] == CurrencyUnit.RIAL.name) {
@@ -143,6 +150,25 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                     currencyUnit = savedUnit,
                     fontChoice = savedFont
                 )
+            }
+        }
+
+        statementJob = viewModelScope.launch {
+            val hasSavedStatement = withContext(Dispatchers.IO) {
+                BluStatementLocalStore.hasSavedStatement(appContext)
+            }
+            if (hasSavedStatement) {
+                _uiState.update { it.copy(isFileLoading = true) }
+                val restored = withContext(Dispatchers.IO) {
+                    BluStatementLocalStore.load(appContext)
+                }
+                if (restored != null) {
+                    applyParsedStatement(restored, persistToDisk = false)
+                } else {
+                    _uiState.update { it.copy(isFileLoading = false) }
+                }
+            } else {
+                _uiState.update { it.copy(isFileLoading = false) }
             }
         }
     }
@@ -187,13 +213,16 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
 
     fun setCurrencyUnit(unit: CurrencyUnit) {
         if (_uiState.value.currencyUnit == unit) return
+        val needsRecalc = _uiState.value.minAmountInput.isNotEmpty()
         _uiState.update { it.copy(currencyUnit = unit) }
         viewModelScope.launch {
             getApplication<Application>().bluDataStore.edit { prefs ->
                 prefs[currencyUnitPref] = unit.name
             }
         }
-        recalculateFilteredAndAnalytics(resetPage = false)
+        if (needsRecalc) {
+            recalculateFilteredAndAnalytics(resetPage = false)
+        }
     }
 
     fun showToastMessage(msg: String) {
@@ -252,7 +281,8 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun loadExcelFromUri(uri: Uri) {
-        viewModelScope.launch {
+        statementJob?.cancel()
+        statementJob = viewModelScope.launch {
             _uiState.update { it.copy(isFileLoading = true, statusNotice = null) }
             val context = getApplication<Application>()
             val displayName = resolveFileName(context, uri)
@@ -268,11 +298,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 applyParsedStatement(statement)
                 _uiState.update {
                     it.copy(
-                        toastMessage = "فایل «${statement.meta.fileName}» با ${PersianTextUtils.toPersianDigits(statement.transactions.size)} تراکنش بارگذاری شد"
+                        toastMessage = "فایل «${statement.meta.fileName}» با ${PersianTextUtils.toPersianDigits(statement.transactions.size)} تراکنش بارگذاری و ذخیره شد"
                     )
                 }
                 addSystemChatNotice(
-                    "فایل «${statement.meta.fileName}» با موفقیت پردازش شد! تعداد کل ${PersianTextUtils.toPersianDigits(statement.transactions.size)} تراکنش خوانده شد."
+                    "فایل «${statement.meta.fileName}» با موفقیت پردازش و در حافظه ذخیره شد! تعداد کل ${PersianTextUtils.toPersianDigits(statement.transactions.size)} تراکنش خوانده شد."
                 )
             }.onFailure { err ->
                 _uiState.update {
@@ -288,23 +318,37 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun loadSampleDataset() {
-        viewModelScope.launch {
+        statementJob?.cancel()
+        statementJob = viewModelScope.launch {
+            _uiState.update { it.copy(isFileLoading = true, statusNotice = null) }
             val sample = withContext(Dispatchers.Default) {
                 SampleBluStatementGenerator.createSampleStatement()
             }
             applyParsedStatement(sample)
             _uiState.update {
                 it.copy(
-                    toastMessage = "نمونه صورت‌حساب بلوبانک با ${PersianTextUtils.toPersianDigits(sample.transactions.size)} تراکنش بارگذاری شد"
+                    toastMessage = "نمونه صورت‌حساب بلوبانک با ${PersianTextUtils.toPersianDigits(sample.transactions.size)} تراکنش بارگذاری و ذخیره شد"
                 )
             }
             addSystemChatNotice(
-                "نمونه صورت‌حساب بلوبانک با ${PersianTextUtils.toPersianDigits(sample.transactions.size)} تراکنش بارگذاری شد. می‌توانید صفحات مختلف، نمودارها، چاپ/عکس رسید و دستیار هوش مصنوعی را آزمایش کنید."
+                "نمونه صورت‌حساب بلوبانک با ${PersianTextUtils.toPersianDigits(sample.transactions.size)} تراکنش بارگذاری و در حافظه ذخیره شد. می‌توانید صفحات مختلف، نمودارها، چاپ/عکس رسید و دستیار هوش مصنوعی را آزمایش کنید."
             )
         }
     }
 
-    private suspend fun applyParsedStatement(statement: BluExcelParser.ParsedStatement) {
+    private suspend fun applyParsedStatement(
+        statement: BluExcelParser.ParsedStatement,
+        persistToDisk: Boolean = true
+    ) {
+        if (persistToDisk) {
+            val appContext = getApplication<Application>()
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    BluStatementLocalStore.save(appContext, statement)
+                }
+            }
+        }
+
         val (enriched, startDate, endDate, types) = withContext(Dispatchers.Default) {
             val list = PersianTextUtils.enrichTransactions(
                 rawList = statement.transactions,
@@ -345,8 +389,13 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
     fun clearLoadedExcel() {
+        statementJob?.cancel()
         recalculateJob?.cancel()
         aiConversationHistory.clear()
+        val appContext = getApplication<Application>()
+        statementJob = viewModelScope.launch(Dispatchers.IO) {
+            BluStatementLocalStore.clear(appContext)
+        }
         _uiState.update {
             it.copy(
                 meta = BluAccountMeta(),
@@ -364,6 +413,8 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 sortOrder = SortOrder.DATE_DESC,
                 selectedTxIds = emptySet(),
                 currentPage = 1,
+                isFileLoading = false,
+                statusNotice = null,
                 kpiSummary = KpiSummary(),
                 dailyFlowPoints = emptyList(),
                 categorySlices = emptyList(),
@@ -374,10 +425,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 topSenders = emptyList(),
                 allRecipients = emptyList(),
                 allSenders = emptyList(),
-                toastMessage = "فایل اکسل و داده‌های آن پاک شد"
+                searchedQueryAccounts = emptyList(),
+                toastMessage = "فایل اکسل و داده‌های آن از حافظه پاک شد"
             )
         }
-        addSystemChatNotice("فایل اکسل و داده‌های آن پاک شد. اکنون می‌توانید فایل جدیدی بارگذاری کنید.")
+        addSystemChatNotice("فایل اکسل و داده‌های آن از حافظه پاک شد. اکنون می‌توانید فایل جدیدی بارگذاری کنید.")
     }
 
     fun exportFilteredExcelToUri(uri: Uri) {
@@ -560,7 +612,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
 
     fun setSearchQuery(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        recalculateFilteredAndAnalytics(resetPage = true)
+        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 150L)
     }
 
     fun inspectPersonTransactions(personName: String) {
@@ -581,7 +633,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     fun setMinAmountInput(input: String) {
         val clean = PersianTextUtils.toEnglishDigits(input).filter { it.isDigit() }
         _uiState.update { it.copy(minAmountInput = clean) }
-        recalculateFilteredAndAnalytics(resetPage = true)
+        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 150L)
     }
 
     fun setSortOrder(order: SortOrder) {
@@ -805,10 +857,13 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         )
     }
 
-    private fun recalculateFilteredAndAnalytics(resetPage: Boolean) {
+    private fun recalculateFilteredAndAnalytics(resetPage: Boolean, debounceMs: Long = 0L) {
         recalculateJob?.cancel()
-        val snapshot = _uiState.value
         recalculateJob = viewModelScope.launch(Dispatchers.Default) {
+            if (debounceMs > 0L) {
+                delay(debounceMs)
+            }
+            val snapshot = _uiState.value
             val searchNorm = PersianTextUtils.normalizePersianText(snapshot.searchQuery.trim(), removeZwnj = true)
                 .lowercase(Locale.ROOT)
             val minAmountVal = snapshot.minAmountInput.toLongOrNull() ?: 0L

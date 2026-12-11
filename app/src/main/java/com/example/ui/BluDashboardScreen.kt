@@ -4,12 +4,14 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -33,7 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.PersianTextUtils
 import com.example.data.ReceiptPrintHelper
@@ -102,6 +106,18 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     val allTxDateSet = remember(state.allTransactions) {
         state.allTransactions.map { it.dateOnly }.toSet()
     }
+    val recentHomeTransactions = remember(state.filteredTransactions) {
+        state.filteredTransactions.take(5)
+    }
+    val homeListState = rememberLazyListState()
+    val txListState = rememberLazyListState()
+    val analyticsListState = rememberLazyListState()
+
+    LaunchedEffect(state.currentPage) {
+        if (state.currentTab == BluAppTab.TRANSACTIONS && txListState.firstVisibleItemIndex > 1) {
+            txListState.animateScrollToItem(1)
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -122,6 +138,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                     isDarkTheme = state.isDarkTheme,
                     onToggleTheme = viewModel::toggleDarkTheme,
                     hasLoadedFile = !state.meta.isEmpty,
+                    totalTxCount = state.allTransactions.size,
                     hasValidApiKey = state.hasValidApiKey,
                     onPickExcelFile = launchExcelPicker,
                     onClearFile = viewModel::clearLoadedExcel,
@@ -141,6 +158,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     ) { innerPadding ->
         Crossfade(
             targetState = state.currentTab,
+            animationSpec = tween(durationMillis = 150),
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
@@ -153,6 +171,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                 // ==========================================
                 BluAppTab.HOME -> {
                     LazyColumn(
+                        state = homeListState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -249,7 +268,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
                                 ) {
                                     Column(modifier = Modifier.fillMaxWidth()) {
-                                        state.filteredTransactions.take(5).forEach { tx ->
+                                        recentHomeTransactions.forEach { tx ->
                                             BluTransactionItemRow(
                                                 tx = tx,
                                                 isSelected = state.selectedTxIds.contains(tx.id),
@@ -285,6 +304,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                     }
 
                     LazyColumn(
+                        state = txListState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(14.dp)
                     ) {
@@ -394,6 +414,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                 // ==========================================
                 BluAppTab.ANALYTICS -> {
                     LazyColumn(
+                        state = analyticsListState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -608,11 +629,14 @@ private fun BluBottomNavigationBar(
                         },
                         label = {
                             Text(
-                                text = tab.label,
+                                text = tab.navLabel,
                                 style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
                                     fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold
                                 ),
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(

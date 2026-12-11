@@ -36,6 +36,8 @@ import com.example.data.ChatRole
 import com.example.data.PersianTextUtils
 import com.example.ui.theme.*
 
+private val AI_BOLD_REGEX = Regex("\\*\\*(.+?)\\*\\*")
+
 private val SUGGESTED_QUESTIONS = listOf(
     "بیشترین هزینه‌ها صرف چه شده؟" to "بیشترین پول‌های من در این بازه صرف چه کارها یا چه افرادی شده است؟",
     "منابع اصلی واریز پول کیست؟" to "منابع اصلی واریز پول به حساب من چه کسانی یا چه شرکت‌هایی بوده‌اند؟",
@@ -455,18 +457,16 @@ private fun FormattedAiMarkdownText(
         return
     }
 
-    val lines = rawText.split("\n")
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        lines.forEach { line ->
+    val parsedLines = remember(rawText) {
+        rawText.split("\n").mapNotNull { line ->
             val trimmed = line.trim()
-            if (trimmed.isEmpty()) return@forEach
+            if (trimmed.isEmpty()) return@mapNotNull null
             val isBullet = trimmed.startsWith("* ") || trimmed.startsWith("- ")
             val cleanLine = if (isBullet) "• " + trimmed.drop(2) else trimmed
 
-            val annotated = buildAnnotatedString {
-                val regex = Regex("\\*\\*(.+?)\\*\\*")
+            buildAnnotatedString {
                 var lastIdx = 0
-                for (match in regex.findAll(cleanLine)) {
+                for (match in AI_BOLD_REGEX.findAll(cleanLine)) {
                     if (match.range.first > lastIdx) {
                         append(cleanLine.substring(lastIdx, match.range.first))
                     }
@@ -479,7 +479,11 @@ private fun FormattedAiMarkdownText(
                     append(cleanLine.substring(lastIdx))
                 }
             }
+        }
+    }
 
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        parsedLines.forEach { annotated ->
             Text(
                 text = annotated,
                 style = MaterialTheme.typography.bodyMedium,
