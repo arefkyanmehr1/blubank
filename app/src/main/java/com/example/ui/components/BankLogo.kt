@@ -75,8 +75,8 @@ object BankSvgImageLoader {
 }
 
 /**
- * Displays the official SVG logo for any Iranian bank from the jsDelivr CDN:
- * https://cdn.jsdelivr.net/gh/zegond/logos-per-banks@master/SVG%20Assets/{BankName}.svg
+ * Displays the real SVG logo of any Iranian bank, bundled offline in the app
+ * from `zegond/logos-per-banks` (CC0 1.0), folder `SVG Assets/Bank/Color`.
  *
  * Supported bank names:
  * Ayandeh, Blu, Caspian, Dey, EghtesadNovin, Gardeshgari, Ghavamin, Hekmat,

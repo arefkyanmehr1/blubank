@@ -69,59 +69,89 @@ enum class BankAccountNumberType {
 
 object IranianBankDirectory {
 
-    const val BANK_LOGO_CDN_BASE_URL =
-        "https://cdn.jsdelivr.net/gh/zegond/logos-per-banks@master/SVG%20Assets/"
+    // Real bank logos are bundled inside the app from the CC0 collection
+    // `zegond/logos-per-banks`, folder `SVG Assets/Bank/Color`.
+    // They render offline and need no network request or API key.
+    const val BANK_LOGO_ASSET_BASE_URL = "file:///android_asset/bank_logos/"
 
     val SUPPORTED_SVG_BANK_NAMES: List<String> = listOf(
+        "Ansar",
         "Ayandeh",
-        "Blu",
+        "Bank_Markazi",
         "Caspian",
         "Dey",
-        "EghtesadNovin",
+        "Eghtesad_Novin",
+        "Futurebank",
         "Gardeshgari",
         "Ghavamin",
         "Hekmat",
-        "IranZamin",
+        "Iran_Europe",
+        "Iran_Venezuela",
+        "Iran_Zamin",
         "Karafarin",
         "Keshavarzi",
-        "Khavarmianeh",
+        "Khavar_Mianeh",
         "Kosar",
-        "Markazi",
         "Maskan",
-        "MehrEghtesad",
-        "MehrIran",
-        "Melal",
+        "Mehr_Eghtesad",
+        "Mehr_Iran",
+        "Melall",
         "Mellat",
         "Melli",
         "Noor",
         "Parsian",
         "Pasargad",
-        "PostBank",
+        "Postbank",
         "Refah",
         "Resalat",
         "Saderat",
         "Saman",
-        "SanatMadan",
+        "Sanat_Madan",
         "Sarmayeh",
         "Sepah",
         "Shahr",
         "Sina",
+        "Standard_Chartered",
+        "Taavon_Eslami",
         "Tejarat",
-        "ToseeSaderat",
-        "ToseeTaavon"
+        "Tosee",
+        "Tosee_Saderat",
+        "Tosee_Taavon"
     )
 
+    private fun normalizeSvgKey(name: String): String =
+        name.trim()
+            .removeSuffix(".svg")
+            .lowercase(Locale.US)
+            .replace('-', '_')
+            .replace(' ', '_')
+
     private val supportedSvgNameLookup: Map<String, String> =
-        SUPPORTED_SVG_BANK_NAMES.associateBy { it.lowercase(Locale.US) }
+        SUPPORTED_SVG_BANK_NAMES.associateBy { normalizeSvgKey(it) } + mapOf(
+            "eghtesadnovin" to "Eghtesad_Novin",
+            "iranzamin" to "Iran_Zamin",
+            "khavarmianeh" to "Khavar_Mianeh",
+            "markazi" to "Bank_Markazi",
+            "mehreghtesad" to "Mehr_Eghtesad",
+            "melal" to "Melall",
+            "postbank" to "Postbank",
+            "sanatmadan" to "Sanat_Madan",
+            "toseesaderat" to "Tosee_Saderat",
+            "toseetaavon" to "Tosee_Taavon",
+            "taavoneslami" to "Taavon_Eslami",
+            "standardchartered" to "Standard_Chartered",
+            "iraneurope" to "Iran_Europe",
+            "iranvenezuela" to "Iran_Venezuela"
+        )
 
     fun resolveSvgFileName(bankName: String): String {
         val cleaned = bankName.trim().removeSuffix(".svg")
-        return supportedSvgNameLookup[cleaned.lowercase(Locale.US)] ?: cleaned
+        return supportedSvgNameLookup[normalizeSvgKey(cleaned)] ?: cleaned
     }
 
     fun getSvgLogoUrl(bankName: String): String {
         val canonical = resolveSvgFileName(bankName)
-        return "$BANK_LOGO_CDN_BASE_URL$canonical.svg"
+        return "$BANK_LOGO_ASSET_BASE_URL$canonical.svg"
     }
 
     val BLU_BANK = IranianBankInfo(
@@ -524,10 +554,15 @@ object IranianBankDirectory {
     )
 
     private val bankBySvgNameMap: Map<String, IranianBankInfo> =
-        ALL_BANKS.associateBy { it.svgName.lowercase(Locale.US) }
+        ALL_BANKS.flatMap { bank ->
+            listOf(
+                normalizeSvgKey(bank.svgName) to bank,
+                normalizeSvgKey(resolveSvgFileName(bank.svgName)) to bank
+            )
+        }.toMap()
 
     fun findBySvgName(bankName: String): IranianBankInfo? {
-        return bankBySvgNameMap[bankName.trim().removeSuffix(".svg").lowercase(Locale.US)]
+        return bankBySvgNameMap[normalizeSvgKey(bankName)]
     }
 
     // 1. 6-Digit Card BIN Prefixes (پریفیکس ۶ رقمی شماره کارت شبکه شتاب)
