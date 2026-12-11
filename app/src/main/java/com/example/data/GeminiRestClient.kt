@@ -1,6 +1,7 @@
 package com.example.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -14,6 +15,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.roundToLong
 
 object GeminiRestClient {
+
+    private const val MAX_RATE_LIMIT_RETRIES = 3
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(35, TimeUnit.SECONDS)
@@ -165,31 +168,47 @@ $txCompactList"""
                 .post(requestBody)
                 .build()
 
-            httpClient.newCall(request).execute().use { response ->
-                val bodyStr = response.body?.string().orEmpty()
-                if (!response.isSuccessful) {
-                    val errorMsg = try {
-                        JSONObject(bodyStr).optJSONObject("error")?.optString("message")
-                    } catch (_: Exception) {
-                        null
+            var attempt = 0
+            while (true) {
+                httpClient.newCall(request).execute().use { response ->
+                    val bodyStr = response.body?.string().orEmpty()
+
+                    if (response.code == 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+                        val retryAfterSeconds = response.header("Retry-After")?.toLongOrNull() ?: 0L
+                        val waitMs = maxOf(retryAfterSeconds * 1000L, 1000L shl attempt)
+                        attempt++
+                        delay(waitMs)
+                        return@use
                     }
-                    return@withContext Result.failure(
-                        Exception(
+
+                    if (!response.isSuccessful) {
+                        val errorMsg = try {
+                            JSONObject(bodyStr).optJSONObject("error")?.optString("message")
+                        } catch (_: Exception) {
+                            null
+                        }
+                        val isQuota = response.code == 429 ||
+                            errorMsg?.contains("quota", ignoreCase = true) == true ||
+                            errorMsg?.contains("RESOURCE_EXHAUSTED", ignoreCase = true) == true
+                        val message = if (isQuota) {
+                            "محدودیت تعداد درخواست جمنای پر شده است. لحظهای صبر کنید و دوباره تلاش کنید."
+                        } else {
                             errorMsg?.takeIf { it.isNotBlank() }
                                 ?: "خطا در ارتباط با سرور جمنای (کد ${response.code}). از روشن بودن فیلترشکن (VPN) و صحت کلید API مطمئن شوید."
-                        )
-                    )
+                        }
+                        return@withContext Result.failure(Exception(message))
+                    }
+
+                    val json = JSONObject(bodyStr)
+                    val candidates = json.optJSONArray("candidates")
+                    val firstCandidate = candidates?.optJSONObject(0)
+                    val content = firstCandidate?.optJSONObject("content")
+                    val parts = content?.optJSONArray("parts")
+                    val replyText = parts?.optJSONObject(0)?.optString("text")?.takeIf { it.isNotBlank() }
+                        ?: "پاسخی از مدل دریافت نشد."
+
+                    return@withContext Result.success(replyText)
                 }
-
-                val json = JSONObject(bodyStr)
-                val candidates = json.optJSONArray("candidates")
-                val firstCandidate = candidates?.optJSONObject(0)
-                val content = firstCandidate?.optJSONObject("content")
-                val parts = content?.optJSONArray("parts")
-                val replyText = parts?.optJSONObject(0)?.optString("text")?.takeIf { it.isNotBlank() }
-                    ?: "پاسخی از مدل دریافت نشد."
-
-                Result.success(replyText)
             }
         } catch (e: Exception) {
             Result.failure(
