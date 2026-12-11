@@ -11,15 +11,22 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.example.data.*
 import com.example.ui.theme.BluFontChoice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -122,6 +129,29 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         BluUiState(isFileLoading = BluStatementLocalStore.hasSavedStatement(application))
     )
     val uiState: StateFlow<BluUiState> = _uiState.asStateFlow()
+
+    private val _listSnapshot = MutableStateFlow<List<EnrichedTransaction>>(emptyList())
+
+    /**
+     * Paging 3 stream: only small windows of the filtered list reach Compose.
+     * Rebuilt when filters change and cached in the ViewModel scope, so tab
+     * switches never reload or recompose the whole dataset.
+     */
+    val pagedTransactions: Flow<PagingData<EnrichedTransaction>> = _listSnapshot
+        .flatMapLatest { snapshot ->
+            Pager(
+                config = PagingConfig(
+                    pageSize = 25,
+                    prefetchDistance = 60,
+                    enablePlaceholders = false,
+                    initialLoadSize = 60,
+                    maxSize = 300
+                ),
+                pagingSourceFactory = { BluTransactionPagingSource(snapshot) }
+            ).flow
+        }
+        .flowOn(Dispatchers.Default)
+        .cachedIn(viewModelScope)
 
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null
@@ -396,6 +426,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         statementJob = viewModelScope.launch(Dispatchers.IO) {
             BluStatementLocalStore.clear(appContext)
         }
+        _listSnapshot.value = emptyList()
         _uiState.update {
             it.copy(
                 meta = BluAccountMeta(),
@@ -612,7 +643,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
 
     fun setSearchQuery(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 150L)
+        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 300L)
     }
 
     fun inspectPersonTransactions(personName: String) {
@@ -633,12 +664,24 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     fun setMinAmountInput(input: String) {
         val clean = PersianTextUtils.toEnglishDigits(input).filter { it.isDigit() }
         _uiState.update { it.copy(minAmountInput = clean) }
-        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 150L)
+        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 300L)
     }
 
     fun setSortOrder(order: SortOrder) {
         _uiState.update { it.copy(sortOrder = order) }
-        recalculateFilteredAndAnalytics(resetPage = true)
+        // Sorting does not change KPIs, charts or counterparties, so only
+        // re-sort the already filtered list and feed the pager.
+        viewModelScope.launch(Dispatchers.Default) {
+            val current = _uiState.value.filteredTransactions
+            val sorted = when (order) {
+                SortOrder.DATE_DESC -> current.sortedWith(compareByDescending<EnrichedTransaction> { it.date }.thenBy { it.id })
+                SortOrder.DATE_ASC -> current.sortedWith(compareBy<EnrichedTransaction> { it.date }.thenByDescending { it.id })
+                SortOrder.AMOUNT_DESC -> current.sortedByDescending { max(it.deposit, it.withdraw) }
+                SortOrder.AMOUNT_ASC -> current.sortedBy { max(it.deposit, it.withdraw) }
+            }
+            _listSnapshot.value = sorted
+            _uiState.update { it.copy(filteredTransactions = sorted, currentPage = 1) }
+        }
     }
 
     fun resetAllFilters() {
@@ -1074,6 +1117,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             val maxPages = max(1, (sorted.size + snapshot.pageSize - 1) / snapshot.pageSize)
             val nextPage = if (resetPage) 1 else snapshot.currentPage.coerceIn(1, maxPages)
 
+            _listSnapshot.value = sorted
             _uiState.update {
                 it.copy(
                     filteredTransactions = sorted,

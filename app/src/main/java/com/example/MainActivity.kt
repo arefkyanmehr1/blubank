@@ -1,6 +1,7 @@
 package com.example
 
 import android.os.Bundle
+import android.os.StrictMode
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,6 +17,11 @@ class MainActivity : ComponentActivity() {
     private val viewModel: BluDashboardViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
+            )
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {

@@ -3,8 +3,6 @@ package com.example.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,17 +37,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.example.data.PersianTextUtils
 import com.example.data.ReceiptPrintHelper
 import com.example.ui.components.*
 import com.example.ui.theme.*
 import com.example.viewmodel.BluAppTab
 import com.example.viewmodel.BluDashboardViewModel
-import kotlin.math.min
 
 @Composable
 fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val txPagingItems = viewModel.pagedTransactions.collectAsLazyPagingItems()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -113,10 +114,18 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     val txListState = rememberLazyListState()
     val analyticsListState = rememberLazyListState()
 
-    LaunchedEffect(state.currentPage) {
-        if (state.currentTab == BluAppTab.TRANSACTIONS && txListState.firstVisibleItemIndex > 1) {
-            txListState.animateScrollToItem(1)
-        }
+    // Reset the transaction list instantly when filters change (no animation,
+    // which would compose extra frames while the new page is loading).
+    LaunchedEffect(
+        state.quickRange,
+        state.selectedType,
+        state.selectedFlow,
+        state.searchQuery,
+        state.sortOrder,
+        state.hideFees,
+        state.minAmountInput
+    ) {
+        if (txListState.firstVisibleItemIndex > 0) txListState.scrollToItem(0)
     }
 
     Scaffold(
@@ -156,16 +165,16 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
             )
         }
     ) { innerPadding ->
-        Crossfade(
-            targetState = state.currentTab,
-            animationSpec = tween(durationMillis = 150),
+        // Heavy screens are switched directly instead of Crossfade: animating
+        // between two data-heavy tabs composed both of them at once and caused
+        // jank on large statements.
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding),
-            label = "blu_tab_crossfade"
-        ) { activeTab ->
-            when (activeTab) {
+                .padding(innerPadding)
+        ) {
+            when (state.currentTab) {
                 // ==========================================
                 // TAB 1: پیشخوان (HOME OVERVIEW)
                 // ==========================================
@@ -289,15 +298,6 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                 // TAB 2: تراکنش‌ها (TRANSACTIONS & FILTERS)
                 // ==========================================
                 BluAppTab.TRANSACTIONS -> {
-                    val startIdx = (state.currentPage - 1) * state.pageSize
-                    val endIdx = min(startIdx + state.pageSize, state.filteredTransactions.size)
-                    val pageTransactions = remember(state.filteredTransactions, startIdx, endIdx) {
-                        if (startIdx in 0 until endIdx) {
-                            state.filteredTransactions.subList(startIdx, endIdx)
-                        } else {
-                            emptyList()
-                        }
-                    }
                     val allFilteredSelected = remember(state.filteredTransactions, state.selectedTxIds) {
                         state.filteredTransactions.isNotEmpty() &&
                             state.filteredTransactions.all { state.selectedTxIds.contains(it.id) }
@@ -348,7 +348,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                             )
                         }
 
-                        if (pageTransactions.isEmpty()) {
+                        if (txPagingItems.itemCount == 0) {
                             item(key = "tx_empty_state") {
                                 Surface(
                                     color = MaterialTheme.colorScheme.surface,
@@ -383,10 +383,11 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                             }
                         } else {
                             items(
-                                items = pageTransactions,
-                                key = { tx -> "tx_page_${tx.id}" },
+                                count = txPagingItems.itemCount,
+                                key = txPagingItems.itemKey { "tx_page_${it.id}" },
                                 contentType = { "blu_tx_item" }
-                            ) { tx ->
+                            ) { index ->
+                                val tx = txPagingItems[index] ?: return@items
                                 BluTransactionItemRow(
                                     tx = tx,
                                     isSelected = state.selectedTxIds.contains(tx.id),
@@ -398,12 +399,37 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                             }
                         }
 
-                        item(key = "tx_pagination_footer") {
-                            BluPaginationFooterCard(
-                                totalCount = state.filteredTransactions.size,
-                                currentPage = state.currentPage,
-                                pageSize = state.pageSize,
-                                onPageSelect = viewModel::goToPage
+                        when (txPagingItems.loadState.append) {
+                            is LoadState.Loading -> item(key = "tx_append_loading") {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                                }
+                            }
+                            is LoadState.Error -> item(key = "tx_append_error") {
+                                TextButton(
+                                    onClick = { txPagingItems.retry() },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("خطا در بارگذاری تراکنشها — تلاش مجدد")
+                                }
+                            }
+                            else -> Unit
+                        }
+
+                        item(key = "tx_total_footer") {
+                            Text(
+                                text = "مجموع تراکنشهای بازه: ${PersianTextUtils.toPersianDigits(state.filteredTransactions.size)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
