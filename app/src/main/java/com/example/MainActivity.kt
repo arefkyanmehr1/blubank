@@ -25,10 +25,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val theme by viewModel.themeState.collectAsStateWithLifecycle()
             BluAgentTheme(
-                darkTheme = state.isDarkTheme,
-                fontChoice = state.fontChoice
+                darkTheme = theme.isDarkTheme,
+                fontChoice = theme.fontChoice
             ) {
                 BluDashboardScreen(viewModel = viewModel)
             }

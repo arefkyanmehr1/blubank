@@ -21,10 +21,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
@@ -114,6 +117,12 @@ data class BluUiState(
         get() = geminiApiKey.trim().length > 10
 }
 
+@Immutable
+data class BluThemeState(
+    val isDarkTheme: Boolean,
+    val fontChoice: BluFontChoice
+)
+
 enum class CalendarPickerTarget {
     START, END
 }
@@ -152,6 +161,14 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         }
         .flowOn(Dispatchers.Default)
         .cachedIn(viewModelScope)
+
+    val themeState: StateFlow<BluThemeState> = _uiState
+        .map { BluThemeState(it.isDarkTheme, it.fontChoice) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = BluThemeState(false, BluFontChoice.IRANYEKAN_X)
+        )
 
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null

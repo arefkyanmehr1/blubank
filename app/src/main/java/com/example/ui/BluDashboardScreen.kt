@@ -50,7 +50,6 @@ import com.example.viewmodel.BluDashboardViewModel
 @Composable
 fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val txPagingItems = viewModel.pagedTransactions.collectAsLazyPagingItems()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -298,6 +297,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                 // TAB 2: تراکنش‌ها (TRANSACTIONS & FILTERS)
                 // ==========================================
                 BluAppTab.TRANSACTIONS -> {
+                    val txPagingItems = viewModel.pagedTransactions.collectAsLazyPagingItems()
                     val allFilteredSelected = remember(state.filteredTransactions, state.selectedTxIds) {
                         state.filteredTransactions.isNotEmpty() &&
                             state.filteredTransactions.all { state.selectedTxIds.contains(it.id) }
