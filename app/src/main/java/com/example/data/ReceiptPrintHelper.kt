@@ -19,10 +19,11 @@ object ReceiptPrintHelper {
     ) {
         if (transactions.isEmpty()) return
 
-        val totalDep = transactions.sumOf { it.deposit }
-        val totalWit = transactions.sumOf { it.withdraw }
+        val listToRender = transactions.take(30)
+        val totalDep = listToRender.sumOf { it.deposit }
+        val totalWit = listToRender.sumOf { it.withdraw }
 
-        val cardsHtml = transactions.joinToString("\n") { tx ->
+        val cardsHtml = listToRender.joinToString("\n") { tx ->
             val isDep = tx.deposit > 0
             val amt = if (isDep) tx.deposit else tx.withdraw
             val sign = if (isDep) "+" else "-"

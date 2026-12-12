@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.InvalidatingPagingSourceFactory
 import androidx.paging.cachedIn
 import com.example.data.*
 import com.example.ui.theme.BluFontChoice
@@ -28,12 +29,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -57,6 +57,7 @@ data class BluUiState(
     val meta: BluAccountMeta = BluAccountMeta(),
     val allTransactions: List<EnrichedTransaction> = emptyList(),
     val filteredTransactions: List<EnrichedTransaction> = emptyList(),
+    val allFilteredSelected: Boolean = false,
     val availableTypes: List<String> = emptyList(),
 
     // Filters
@@ -142,25 +143,28 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     private val _listSnapshot = MutableStateFlow<List<EnrichedTransaction>>(emptyList())
 
     /**
-     * Paging 3 stream: only small windows of the filtered list reach Compose.
-     * Rebuilt when filters change and cached in the ViewModel scope, so tab
-     * switches never reload or recompose the whole dataset.
+     * A single PagingSource is reused and invalidated when filters change,
+     * instead of building a brand-new Pager on every keystroke.
      */
-    val pagedTransactions: Flow<PagingData<EnrichedTransaction>> = _listSnapshot
-        .flatMapLatest { snapshot ->
-            Pager(
-                config = PagingConfig(
-                    pageSize = 25,
-                    prefetchDistance = 60,
-                    enablePlaceholders = false,
-                    initialLoadSize = 60,
-                    maxSize = 300
-                ),
-                pagingSourceFactory = { BluTransactionPagingSource(snapshot) }
-            ).flow
-        }
-        .flowOn(Dispatchers.Default)
-        .cachedIn(viewModelScope)
+    private val pagingSourceFactory = InvalidatingPagingSourceFactory {
+        BluTransactionPagingSource { _listSnapshot.value }
+    }
+
+    val pagedTransactions: Flow<PagingData<EnrichedTransaction>> = Pager(
+        config = PagingConfig(
+            pageSize = 25,
+            prefetchDistance = 60,
+            enablePlaceholders = false,
+            initialLoadSize = 60,
+            maxSize = 300
+        ),
+        pagingSourceFactory = pagingSourceFactory
+    ).flow.cachedIn(viewModelScope)
+
+    private fun publishList(sorted: List<EnrichedTransaction>) {
+        _listSnapshot.value = sorted
+        pagingSourceFactory.invalidate()
+    }
 
     val themeState: StateFlow<BluThemeState> = _uiState
         .map { BluThemeState(it.isDarkTheme, it.fontChoice) }
@@ -172,6 +176,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
 
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null
+    private var analyticsJob: Job? = null
     private var statementJob: Job? = null
     private var aiCooldownUntilMs = 0L
 
@@ -409,7 +414,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             Quadruple(list, s, e, t)
         }
 
-        aiConversationHistory.clear()
+        synchronized(aiHistoryLock) { aiConversationHistory.clear() }
 
         _uiState.update {
             it.copy(
@@ -439,7 +444,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     fun clearLoadedExcel() {
         statementJob?.cancel()
         recalculateJob?.cancel()
-        aiConversationHistory.clear()
+        synchronized(aiHistoryLock) { aiConversationHistory.clear() }
         val appContext = getApplication<Application>()
         statementJob = viewModelScope.launch(Dispatchers.IO) {
             BluStatementLocalStore.clear(appContext)
@@ -661,7 +666,14 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
 
     fun setSearchQuery(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 300L)
+        // Typing only refreshes the visible window. Charts and counterparties
+        // are recomputed once the user stops typing.
+        recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 300L, lightweight = true)
+        analyticsJob?.cancel()
+        analyticsJob = viewModelScope.launch(Dispatchers.Default) {
+            delay(900L)
+            recalculateFilteredAndAnalytics(resetPage = false, lightweight = false)
+        }
     }
 
     fun inspectPersonTransactions(personName: String) {
@@ -680,7 +692,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun setMinAmountInput(input: String) {
-        val clean = PersianTextUtils.toEnglishDigits(input).filter { it.isDigit() }
+        val clean = PersianTextUtils.toEnglishDigits(input).filter { it.isDigit() }.take(12)
         _uiState.update { it.copy(minAmountInput = clean) }
         recalculateFilteredAndAnalytics(resetPage = true, debounceMs = 300L)
     }
@@ -742,7 +754,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         _uiState.update { state ->
             val next = state.selectedTxIds.toMutableSet()
             if (next.contains(txId)) next.remove(txId) else next.add(txId)
-            state.copy(selectedTxIds = next)
+            state.copy(
+                selectedTxIds = next,
+                allFilteredSelected = state.filteredTransactions.isNotEmpty() &&
+                    state.filteredTransactions.all { it.id in next }
+            )
         }
     }
 
@@ -756,7 +772,10 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             } else {
                 next.addAll(filteredIds)
             }
-            state.copy(selectedTxIds = next)
+            state.copy(
+                selectedTxIds = next,
+                allFilteredSelected = state.filteredTransactions.isNotEmpty() && next.containsAll(filteredIds)
+            )
         }
     }
 
@@ -820,7 +839,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun clearAiChat() {
-        aiConversationHistory.clear()
+        synchronized(aiHistoryLock) { aiConversationHistory.clear() }
         _uiState.update {
             it.copy(
                 chatMessages = listOf(
@@ -836,10 +855,10 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     private fun addSystemChatNotice(msg: String) {
         _uiState.update { state ->
             state.copy(
-                chatMessages = state.chatMessages + ChatMessage(
+                chatMessages = (state.chatMessages + ChatMessage(
                     role = ChatRole.SYSTEM,
                     text = msg
-                )
+                )).takeLast(60)
             )
         }
     }
@@ -866,12 +885,15 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         val userMsg = ChatMessage(role = ChatRole.USER, text = q)
         _uiState.update {
             it.copy(
-                chatMessages = it.chatMessages + userMsg,
+                chatMessages = (it.chatMessages + userMsg).takeLast(60),
                 isAiLoading = true
             )
         }
 
-        aiConversationHistory.add("user" to q)
+        synchronized(aiHistoryLock) {
+            aiConversationHistory.add("user" to q)
+            while (aiConversationHistory.size > 12) aiConversationHistory.removeAt(0)
+        }
 
         viewModelScope.launch {
             val s = _uiState.value
@@ -892,19 +914,24 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             )
 
             result.onSuccess { reply ->
-                aiConversationHistory.add("model" to reply)
+                synchronized(aiHistoryLock) {
+                    aiConversationHistory.add("model" to reply)
+                    while (aiConversationHistory.size > 12) aiConversationHistory.removeAt(0)
+                }
                 _uiState.update { state ->
                     state.copy(
                         isAiLoading = false,
-                        chatMessages = state.chatMessages + ChatMessage(
+                        chatMessages = (state.chatMessages + ChatMessage(
                             role = ChatRole.MODEL,
                             text = reply
-                        )
+                        )).takeLast(60)
                     )
                 }
             }.onFailure { err ->
-                if (aiConversationHistory.isNotEmpty()) {
-                    aiConversationHistory.removeAt(aiConversationHistory.lastIndex)
+                synchronized(aiHistoryLock) {
+                    if (aiConversationHistory.isNotEmpty()) {
+                        aiConversationHistory.removeAt(aiConversationHistory.lastIndex)
+                    }
                 }
                 val msg = err.message.orEmpty()
                 val isQuota = msg.contains("محدودیت تعداد درخواست", ignoreCase = true) ||
@@ -921,11 +948,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update { state ->
                     state.copy(
                         isAiLoading = false,
-                        chatMessages = state.chatMessages + ChatMessage(
+                        chatMessages = (state.chatMessages + ChatMessage(
                             role = ChatRole.MODEL,
                             text = friendly,
                             isError = true
-                        )
+                        )).takeLast(60)
                     )
                 }
             }
@@ -939,7 +966,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         )
     }
 
-    private fun recalculateFilteredAndAnalytics(resetPage: Boolean, debounceMs: Long = 0L) {
+    private fun recalculateFilteredAndAnalytics(
+        resetPage: Boolean,
+        debounceMs: Long = 0L,
+        lightweight: Boolean = false
+    ) {
         recalculateJob?.cancel()
         recalculateJob = viewModelScope.launch(Dispatchers.Default) {
             if (debounceMs > 0L) {
@@ -1015,6 +1046,22 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 peakBalance = if (sorted.isNotEmpty()) peakBal else 0L,
                 minBalance = if (sorted.isNotEmpty()) minBal else 0L
             )
+
+            val maxPagesForLight = max(1, (sorted.size + snapshot.pageSize - 1) / snapshot.pageSize)
+            val nextPageForLight = if (resetPage) 1 else snapshot.currentPage.coerceIn(1, maxPagesForLight)
+
+            if (lightweight) {
+                publishList(sorted)
+                _uiState.update { state ->
+                    state.copy(
+                        filteredTransactions = sorted,
+                        allFilteredSelected = sorted.isNotEmpty() && sorted.all { it.id in state.selectedTxIds },
+                        kpiSummary = kpi,
+                        currentPage = nextPageForLight
+                    )
+                }
+                return@launch
+            }
 
             data class MutableDay(var dep: Long = 0L, var wit: Long = 0L, var endBal: Long = 0L)
             val dailyMap = linkedMapOf<String, MutableDay>()
@@ -1156,10 +1203,11 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             val maxPages = max(1, (sorted.size + snapshot.pageSize - 1) / snapshot.pageSize)
             val nextPage = if (resetPage) 1 else snapshot.currentPage.coerceIn(1, maxPages)
 
-            _listSnapshot.value = sorted
+            publishList(sorted)
             _uiState.update {
                 it.copy(
                     filteredTransactions = sorted,
+                    allFilteredSelected = sorted.isNotEmpty() && sorted.all { it.id in snapshot.selectedTxIds },
                     kpiSummary = kpi,
                     dailyFlowPoints = dailyPoints,
                     categorySlices = categorySlices,

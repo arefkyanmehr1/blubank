@@ -1,6 +1,7 @@
 package com.example.data
 
 import androidx.compose.runtime.Immutable
+import java.util.concurrent.atomic.AtomicLong
 
 enum class CurrencyUnit(val label: String, val divisor: Long) {
     TOMAN("تومان", 10L),
@@ -147,8 +148,12 @@ data class KpiSummary(
 )
 
 @Immutable
+private val chatIdGenerator = AtomicLong(System.nanoTime())
+
+fun nextChatId(): Long = chatIdGenerator.getAndIncrement()
+
 data class ChatMessage(
-    val id: Long = System.nanoTime(),
+    val id: Long = nextChatId(),
     val role: ChatRole,
     val text: String,
     val isError: Boolean = false

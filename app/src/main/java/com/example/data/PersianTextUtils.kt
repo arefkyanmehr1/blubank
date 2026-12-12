@@ -112,7 +112,7 @@ object PersianTextUtils {
         rawType: String,
         ownerName: String
     ): CounterpartyParseResult {
-        val desc = normalizePersianText(rawDesc, removeZwnj = false)
+        val desc = toEnglishDigits(normalizePersianText(rawDesc, removeZwnj = false))
         val type = normalizePersianText(rawType, removeZwnj = false)
         val ownerCanon = buildCanonicalNameKey(ownerName)
 

@@ -6,12 +6,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * In-memory Paging 3 source for the already filtered and sorted BluBank
- * transactions. Only the visible window (plus prefetch) is handed to Compose,
- * so the list never grows without bound while scrolling a large statement.
+ * In-memory Paging 3 source. The snapshot supplier lets the ViewModel reuse a
+ * single source and simply invalidate it when filters change, instead of
+ * creating a new Pager (and a new cache) on every keystroke.
  */
 class BluTransactionPagingSource(
-    private val items: List<EnrichedTransaction>
+    private val snapshotProvider: () -> List<EnrichedTransaction>
 ) : PagingSource<Int, EnrichedTransaction>() {
 
     override fun getRefreshKey(state: PagingState<Int, EnrichedTransaction>): Int? {
@@ -22,6 +22,7 @@ class BluTransactionPagingSource(
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, EnrichedTransaction> =
         withContext(Dispatchers.Default) {
+            val items = snapshotProvider()
             val start = params.key ?: 0
             val safeStart = start.coerceIn(0, items.size)
             val end = (safeStart + params.loadSize).coerceAtMost(items.size)

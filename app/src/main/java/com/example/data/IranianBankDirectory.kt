@@ -787,7 +787,9 @@ object IranianBankDirectory {
      * from a BluBank transaction description, along with automatic Iranian bank recognition.
      */
     fun extractAccountsFromDescription(rawDesc: String): List<ExtractedBankAccount> {
-        val desc = PersianTextUtils.normalizePersianText(rawDesc, removeZwnj = false)
+        val desc = PersianTextUtils.toEnglishDigits(
+            PersianTextUtils.normalizePersianText(rawDesc, removeZwnj = false)
+        )
         val result = mutableListOf<ExtractedBankAccount>()
         val seenRaw = mutableSetOf<String>()
 

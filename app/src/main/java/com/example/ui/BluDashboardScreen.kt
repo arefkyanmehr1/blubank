@@ -308,11 +308,6 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                 // ==========================================
                 BluAppTab.TRANSACTIONS -> {
                     val txPagingItems = viewModel.pagedTransactions.collectAsLazyPagingItems()
-                    val allFilteredSelected = remember(state.filteredTransactions, state.selectedTxIds) {
-                        state.filteredTransactions.isNotEmpty() &&
-                            state.filteredTransactions.all { state.selectedTxIds.contains(it.id) }
-                    }
-
                     LazyColumn(
                         state = txListState,
                         modifier = Modifier.fillMaxSize(),
@@ -350,7 +345,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                             BluTransactionsListHeaderCard(
                                 totalFilteredCount = state.filteredTransactions.size,
                                 selectedCount = state.selectedTxIds.size,
-                                allFilteredSelected = allFilteredSelected,
+                                allFilteredSelected = state.allFilteredSelected,
                                 sortOrder = state.sortOrder,
                                 onSortOrderChange = viewModel::setSortOrder,
                                 onOpenBatchReceipts = { viewModel.openBatchReceiptsModal(useAllFiltered = false) },

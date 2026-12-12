@@ -584,7 +584,7 @@ fun BluFiltersAndAuditSection(
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            searchedAccounts.forEach { acc ->
+                            searchedAccounts.take(8).forEach { acc ->
                                 CopyableBankAccountChip(
                                     account = acc,
                                     onCopiedToast = onCopiedAccountToast,

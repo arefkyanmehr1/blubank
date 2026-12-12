@@ -83,7 +83,7 @@ object GeminiRestClient {
                 "- ماه $ym: واریز=${fmt(st.dep)} $unitName | برداشت=${fmt(st.wit)} $unitName (${st.count} تراکنش)"
             }
 
-        val maxDetailedRows = 1500
+        val maxDetailedRows = 600
         val detailedSlice = filteredTransactions.take(maxDetailedRows)
         val txCompactList = detailedSlice.joinToString("\n") { tx ->
             "${tx.date} | ${tx.type} | ${tx.entity} | +${(tx.deposit / div).roundToLong()} | -${(tx.withdraw / div).roundToLong()} | مانده:${(tx.balance / div).roundToLong()}"
