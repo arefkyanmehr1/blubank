@@ -502,7 +502,8 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
                         onSendQuestion = viewModel::sendAiQuestion,
                         onRunAutoSummary = viewModel::runAutoAiSummary,
                         onOpenApiSettings = viewModel::openApiSettingsModal,
-                        onClearChat = viewModel::clearAiChat
+                        onClearChat = viewModel::clearAiChat,
+                        onBack = { viewModel.selectTab(BluAppTab.HOME) }
                     )
                 }
 
