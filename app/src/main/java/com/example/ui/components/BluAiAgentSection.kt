@@ -72,6 +72,8 @@ fun BluAiAgentFullPage(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            // Keep the composer above the software keyboard, like a messenger.
+            .imePadding()
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
