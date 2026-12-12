@@ -174,6 +174,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
             initialValue = BluThemeState(false, BluFontChoice.IRANYEKAN_X)
         )
 
+    private val aiHistoryLock = Any()
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null
     private var analyticsJob: Job? = null

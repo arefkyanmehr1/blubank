@@ -147,7 +147,6 @@ data class KpiSummary(
     val minBalance: Long = 0L
 )
 
-@Immutable
 private val chatIdGenerator = AtomicLong(System.nanoTime())
 
 fun nextChatId(): Long = chatIdGenerator.getAndIncrement()
