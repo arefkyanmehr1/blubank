@@ -1,7 +1,6 @@
 package com.example.data
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,8 +14,6 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.roundToLong
 
 object GeminiRestClient {
-
-    private const val MAX_RATE_LIMIT_RETRIES = 3
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(35, TimeUnit.SECONDS)
@@ -117,8 +114,7 @@ $txCompactList"""
     suspend fun sendChatRequest(
         apiKey: String,
         systemContext: String,
-        conversationHistory: List<Pair<String, String>>, // role ("user" or "model") to text
-        retriesLeft: Int = MAX_RATE_LIMIT_RETRIES
+        conversationHistory: List<Pair<String, String>> // role ("user" or "model") to text
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val cleanKey = apiKey.trim()
@@ -165,16 +161,6 @@ $txCompactList"""
 
             httpClient.newCall(request).execute().use { response ->
                 val bodyStr = response.body?.string().orEmpty()
-
-                if (response.code == 429 && retriesLeft > 0) {
-                    val retryAfterSeconds = response.header("Retry-After")?.toLongOrNull() ?: 0L
-                    val waitMs = maxOf(
-                        retryAfterSeconds * 1000L,
-                        1000L shl (MAX_RATE_LIMIT_RETRIES - retriesLeft)
-                    )
-                    delay(waitMs)
-                    return@withContext sendChatRequest(apiKey, systemContext, conversationHistory, retriesLeft - 1)
-                }
 
                 if (!response.isSuccessful) {
                     val errorMsg = try {
