@@ -149,6 +149,13 @@ $txCompactList"""
                     )
                 }
                 put("contents", contentsArray)
+                put(
+                    "generationConfig",
+                    JSONObject().apply {
+                        // Full financial answers must not be cut off mid-sentence.
+                        put("maxOutputTokens", 16384)
+                    }
+                )
             }
 
             val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
@@ -185,8 +192,17 @@ $txCompactList"""
                 val firstCandidate = candidates?.optJSONObject(0)
                 val content = firstCandidate?.optJSONObject("content")
                 val parts = content?.optJSONArray("parts")
-                val replyText = parts?.optJSONObject(0)?.optString("text")?.takeIf { it.isNotBlank() }
-                    ?: "پاسخی از مدل دریافت نشد."
+                val replyText = buildString {
+                    if (parts != null) {
+                        for (i in 0 until parts.length()) {
+                            val partText = parts.optJSONObject(i)?.optString("text").orEmpty()
+                            if (partText.isNotBlank()) {
+                                if (isNotEmpty()) append('\n')
+                                append(partText)
+                            }
+                        }
+                    }
+                }.takeIf { it.isNotBlank() } ?: "پاسخی از مدل دریافت نشد."
 
                 return@withContext Result.success(replyText)
             }
