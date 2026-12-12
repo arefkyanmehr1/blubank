@@ -73,8 +73,8 @@ fun BluAiAgentFullPage(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            // Keep the composer above the software keyboard, like a messenger.
-            .imePadding()
+            // Use max(IME, navigation bars) so the two insets never stack.
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

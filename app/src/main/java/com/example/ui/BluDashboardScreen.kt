@@ -156,12 +156,15 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
             }
         },
         bottomBar = {
+            // Hidden on the chat page so its composer can sit flush above the keyboard.
+            if (state.currentTab != BluAppTab.AI_AGENT) {
             BluBottomNavigationBar(
                 currentTab = state.currentTab,
                 txCountBadge = state.filteredTransactions.size,
                 hasValidApiKey = state.hasValidApiKey,
                 onSelectTab = viewModel::selectTab
             )
+            }
         }
     ) { innerPadding ->
         // Heavy screens are switched directly instead of Crossfade: animating
@@ -171,7 +174,14 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding)
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = if (state.currentTab == BluAppTab.AI_AGENT) {
+                        0.dp
+                    } else {
+                        innerPadding.calculateBottomPadding()
+                    }
+                )
         ) {
             when (state.currentTab) {
                 // ==========================================
