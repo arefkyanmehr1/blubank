@@ -153,12 +153,6 @@ $txCompactList"""
                     )
                 }
                 put("contents", contentsArray)
-                put(
-                    "generationConfig",
-                    JSONObject().apply {
-                        put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal"))
-                    }
-                )
             }
 
             val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
@@ -195,7 +189,7 @@ $txCompactList"""
                         "محدودیت تعداد درخواست جمنای پر شده است. لحظهای صبر کنید و دوباره تلاش کنید."
                     } else {
                         errorMsg?.takeIf { it.isNotBlank() }
-                            ?: "خطا در ارتباط با سرور جمنای (کد ${response.code}). از روشن بودن فیلترشکن (VPN) و صحت کلید API مطمئن شوید."
+                            ?: "خطا در ارتباط با سرور جمنای. از روشن بودن فیلترشکن و صحت کلید API مطمئن شوید."
                     }
                     return@withContext Result.failure(Exception(message))
                 }
