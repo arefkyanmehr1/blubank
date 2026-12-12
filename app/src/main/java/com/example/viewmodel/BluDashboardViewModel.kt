@@ -173,6 +173,7 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
     private val aiConversationHistory = mutableListOf<Pair<String, String>>()
     private var recalculateJob: Job? = null
     private var statementJob: Job? = null
+    private var aiCooldownUntilMs = 0L
 
     init {
         val appContext = getApplication<Application>()
@@ -847,6 +848,15 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
         val q = questionText.trim()
         if (q.isEmpty()) return
 
+        val nowMs = System.currentTimeMillis()
+        if (nowMs < aiCooldownUntilMs) {
+            val remaining = ((aiCooldownUntilMs - nowMs) / 1000L).coerceAtLeast(1)
+            showToastMessage(
+                "محدودیت درخواست جمنای فعال است. لطفاً ${PersianTextUtils.toPersianDigits(remaining)} ثانیه صبر کنید."
+            )
+            return
+        }
+
         val currentState = _uiState.value
         if (currentState.geminiApiKey.trim().isEmpty()) {
             openApiSettingsModal()
@@ -896,12 +906,24 @@ class BluDashboardViewModel(application: Application) : AndroidViewModel(applica
                 if (aiConversationHistory.isNotEmpty()) {
                     aiConversationHistory.removeAt(aiConversationHistory.lastIndex)
                 }
+                val msg = err.message.orEmpty()
+                val isQuota = msg.contains("محدودیت تعداد درخواست", ignoreCase = true) ||
+                    msg.contains("quota", ignoreCase = true) ||
+                    msg.contains("RESOURCE_EXHAUSTED", ignoreCase = true)
+                if (isQuota) {
+                    aiCooldownUntilMs = System.currentTimeMillis() + 60_000L
+                }
+                val friendly = if (isQuota) {
+                    "محدودیت نرخ درخواست کلید جمنای پر شده است. حدود یک دقیقه صبر کنید یا کلید API دیگری از پروژه دیگری وارد کنید."
+                } else {
+                    "خطا: ${msg.ifBlank { "خطا در ارتباط با سرور جمنای" }}"
+                }
                 _uiState.update { state ->
                     state.copy(
                         isAiLoading = false,
                         chatMessages = state.chatMessages + ChatMessage(
                             role = ChatRole.MODEL,
-                            text = "خطا: ${err.message ?: "خطا در ارتباط با سرور جمنای"}",
+                            text = friendly,
                             isError = true
                         )
                     )
