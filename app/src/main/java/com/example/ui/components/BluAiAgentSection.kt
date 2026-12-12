@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -74,8 +75,8 @@ fun BluAiAgentFullPage(
             .background(MaterialTheme.colorScheme.background)
             // Keep the composer above the software keyboard, like a messenger.
             .imePadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Agent Header Card
         Surface(
@@ -304,7 +305,7 @@ fun BluAiAgentFullPage(
             }
         }
 
-        // Chat Input Bar at Bottom
+        // Minimal messenger-style composer, kept just above the keyboard.
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -315,25 +316,26 @@ fun BluAiAgentFullPage(
                 onValueChange = { inputText = it },
                 placeholder = {
                     Text(
-                        text = "سوال مالی خود را از بلو ایجنت بپرسید...",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "پیام خود را بنویسید...",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BluPrimary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedBorderColor = BluPrimary.copy(alpha = 0.65f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 ),
                 modifier = Modifier
                     .weight(1f)
+                    .height(52.dp)
                     .testTag("ai_user_input")
             )
 
-            Button(
+            IconButton(
                 onClick = {
                     val q = inputText.trim()
                     if (q.isNotEmpty()) {
@@ -344,23 +346,17 @@ fun BluAiAgentFullPage(
                     }
                 },
                 enabled = !isAiLoading,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = BluPrimary,
-                    contentColor = Color.White
-                ),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 15.dp),
-                modifier = Modifier.testTag("ai_send_btn")
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(if (isAiLoading) MaterialTheme.colorScheme.outlineVariant else BluPrimary)
+                    .testTag("ai_send_btn")
             ) {
-                Text(
-                    text = "ارسال",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = "ارسال",
-                    modifier = Modifier.size(16.dp)
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

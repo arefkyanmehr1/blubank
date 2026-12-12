@@ -128,7 +128,7 @@ fun BluDashboardScreen(viewModel: BluDashboardViewModel) {
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets.systemBars,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             Column(
